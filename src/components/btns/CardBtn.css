@@ -14,7 +14,7 @@
   &:hover {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-    color: #FFFFFF;
+    color: #ffffff;
   }
 
   &:active {
@@ -25,12 +25,12 @@
 @media (prefers-color-scheme: dark) {
   .card-btn {
     border-color: #334155;
-    color: #94A3B8;
+    color: #94a3b8;
 
     &:hover {
       background-color: var(--primary-color);
       border-color: var(--primary-color);
-      color: #FFFFFF;
+      color: #ffffff;
     }
   }
 }

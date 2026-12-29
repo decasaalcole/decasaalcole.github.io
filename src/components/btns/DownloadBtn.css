@@ -4,7 +4,7 @@
   justify-content: center;
   gap: 8px;
   background-color: var(--header-bg);
-  color: #FFFFFF;
+  color: #ffffff;
   padding: 12px 24px;
   border-radius: 10px;
   border: none;
@@ -12,7 +12,9 @@
   font-size: 0.9375rem;
   font-weight: 600;
   font-family: inherit;
-  transition: background-color 0.15s, transform 0.1s;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
   width: 80%;
   letter-spacing: 0.2px;
 

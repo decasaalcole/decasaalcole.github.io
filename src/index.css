@@ -1,45 +1,45 @@
 :root {
   /* ── Primary: electric blue ── */
-  --primary-color: #3B82F6;
-  --primary-color-hover: #2563EB;
-  --primary-color-light: #EFF6FF;
-  --primary-color-ultra-light: #F0F7FF;
+  --primary-color: #3b82f6;
+  --primary-color-hover: #2563eb;
+  --primary-color-light: #eff6ff;
+  --primary-color-ultra-light: #f0f7ff;
 
   /* ── Header / brand navy ── */
-  --header-bg: #1E3A5F;
-  --header-bg-dark: #162D4A;
+  --header-bg: #1e3a5f;
+  --header-bg-dark: #162d4a;
 
   /* ── Accent: coral — only for main CTA ── */
-  --accent-color: #F06030;
-  --accent-color-hover: #D94E21;
+  --accent-color: #f06030;
+  --accent-color-hover: #d94e21;
 
   /* ── Secondary (text, nav) ── */
-  --secondary-color: #1E3A5F;
-  --secondary-color-hover: #162D4A;
-  --secondary-color-light: #EEF4FF;
+  --secondary-color: #1e3a5f;
+  --secondary-color-hover: #162d4a;
+  --secondary-color-light: #eef4ff;
 
   /* ── Neutrals ── */
-  --white-color: #FFFFFF;
-  --bg-color: #F3F4F6;
+  --white-color: #ffffff;
+  --bg-color: #f3f4f6;
 
-  --gray-color: #9CA3AF;
-  --light-gray-color: #F1F5F9;
-  --ultra-light-gray-color: #F9FAFB;
-  --dark-gray-color: #6B7280;
+  --gray-color: #9ca3af;
+  --light-gray-color: #f1f5f9;
+  --ultra-light-gray-color: #f9fafb;
+  --dark-gray-color: #6b7280;
   --dark-blue-gray-color: #111827;
 
-  --border-color: #E5E7EB;
-  --border-light-color: #F3F4F6;
+  --border-color: #e5e7eb;
+  --border-light-color: #f3f4f6;
 
   /* ── Status ── */
-  --red-color: #EF4444;
-  --green-color: #10B981;
-  --warning-color: #F59E0B;
+  --red-color: #ef4444;
+  --green-color: #10b981;
+  --warning-color: #f59e0b;
 
   /* ── School type accents ── */
-  --color-pub: #3B82F6;
-  --color-conc: #7C3AED;
-  --color-priv: #F59E0B;
+  --color-pub: #3b82f6;
+  --color-conc: #7c3aed;
+  --color-priv: #f59e0b;
 
   /* ── Typography ── */
   font-family: 'Inter Variable', sans-serif;
@@ -117,45 +117,45 @@ button:focus-visible {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary-color: #60A5FA;
-    --primary-color-hover: #3B82F6;
-    --primary-color-light: #1E3A5F;
-    --primary-color-ultra-light: #162D4A;
+    --primary-color: #60a5fa;
+    --primary-color-hover: #3b82f6;
+    --primary-color-light: #1e3a5f;
+    --primary-color-ultra-light: #162d4a;
 
-    --header-bg: #0F1F36;
-    --header-bg-dark: #0A1628;
+    --header-bg: #0f1f36;
+    --header-bg-dark: #0a1628;
 
-    --accent-color: #F06030;
-    --accent-color-hover: #D94E21;
+    --accent-color: #f06030;
+    --accent-color-hover: #d94e21;
 
-    --secondary-color: #93C5FD;
-    --secondary-color-light: #1E293B;
+    --secondary-color: #93c5fd;
+    --secondary-color-light: #1e293b;
 
-    --white-color: #FFFFFF;
-    --bg-color: #0F172A;
+    --white-color: #ffffff;
+    --bg-color: #0f172a;
 
-    --gray-color: #9CA3AF;
-    --light-gray-color: #1E293B;
-    --ultra-light-gray-color: #0F172A;
-    --dark-gray-color: #CBD5E1;
-    --dark-blue-gray-color: #F1F5F9;
+    --gray-color: #9ca3af;
+    --light-gray-color: #1e293b;
+    --ultra-light-gray-color: #0f172a;
+    --dark-gray-color: #cbd5e1;
+    --dark-blue-gray-color: #f1f5f9;
 
     --border-color: #334155;
-    --border-light-color: #1E293B;
+    --border-light-color: #1e293b;
 
-    --red-color: #F87171;
-    --green-color: #34D399;
-    --warning-color: #FBBF24;
+    --red-color: #f87171;
+    --green-color: #34d399;
+    --warning-color: #fbbf24;
 
-    --color-pub: #60A5FA;
-    --color-conc: #A78BFA;
-    --color-priv: #FCD34D;
+    --color-pub: #60a5fa;
+    --color-conc: #a78bfa;
+    --color-priv: #fcd34d;
 
-    color: #F1F5F9;
-    background-color: #0F172A;
+    color: #f1f5f9;
+    background-color: #0f172a;
   }
 
   button {
-    background-color: #1E293B;
+    background-color: #1e293b;
   }
 }
