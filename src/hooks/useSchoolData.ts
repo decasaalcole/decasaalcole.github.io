@@ -13,8 +13,7 @@ export function useSchoolData(zipCode: number, enabled: boolean) {
   const [schools, setSchools] = useState<School[] | null>(null);
   const [loaded, setLoaded] = useState<ZipCodeTimes | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState<string | null>(null);
-  const request = `${zipCode}|${attempt}`;
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
@@ -27,18 +26,19 @@ export function useSchoolData(zipCode: number, enabled: boolean) {
         setSchools(newSchools);
         setLoaded({ zipCode, times });
       },
-      () => isCurrent && setFailed(request),
+      () => isCurrent && setHasFailed(true),
     );
 
     return () => {
       isCurrent = false;
+      setHasFailed(false); // the error belongs to the request that ends here
     };
-  }, [zipCode, enabled, request]);
+  }, [zipCode, enabled, attempt]);
 
   return {
     schools,
     loaded,
-    hasFailed: failed === request,
+    hasFailed,
     retry: () => setAttempt(attempt + 1),
   };
 }
