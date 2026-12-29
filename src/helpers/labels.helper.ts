@@ -1,9 +1,8 @@
+import type { Texts } from '../i18n/es';
 import {
   Province,
+  RawSchoolRegimenType,
   School,
-  SchoolCenterType,
-  SchoolDayType,
-  SchoolEducationLevel,
   SchoolEducationType,
   SchoolRegimenType,
 } from '../types/types';
@@ -13,73 +12,42 @@ export interface Option<T> {
   label: string;
 }
 
-export const EDUCATION_OPTIONS: Option<SchoolEducationType>[] = [
-  { value: SchoolEducationType.Infantil1, label: 'Infantil 1.er ciclo' },
-  { value: SchoolEducationType.Infantil2, label: 'Infantil 2.º ciclo' },
-  { value: SchoolEducationType.Primaria, label: 'Primaria' },
-  { value: SchoolEducationType.ESO, label: 'ESO' },
-  { value: SchoolEducationType.Bachillerato, label: 'Bachillerato' },
-  { value: SchoolEducationType.FP, label: 'FP' },
-  { value: SchoolEducationType.Especial, label: 'Especial' },
-  { value: SchoolEducationType.Adultos, label: 'Adultos' },
-];
+export const toOptions = <T extends string>(labels: Record<T, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label })) as Option<T>[];
 
-export const REGIMEN_OPTIONS: Option<SchoolRegimenType>[] = [
-  { value: SchoolRegimenType.Public, label: 'Público' },
-  { value: SchoolRegimenType.PrivateConc, label: 'Concertado' },
-  { value: SchoolRegimenType.Private, label: 'Privado' },
-];
+const labelsOf = <T extends string>(labels: Record<T, string>, selected: T[]) =>
+  toOptions(labels)
+    .filter(({ value }) => selected.includes(value))
+    .map(({ label }) => label)
+    .join(', ');
 
-export const DAY_TYPE_OPTIONS: Option<SchoolDayType>[] = [
-  { value: SchoolDayType.Continue, label: 'Continua' },
-  { value: SchoolDayType.Splitted, label: 'Partida' },
-];
-
-export const PROVINCE_OPTIONS: Option<Province>[] = [
-  { value: Province.Castellon, label: 'Castellón' },
-  { value: Province.Valencia, label: 'Valencia' },
-  { value: Province.Alicante, label: 'Alicante' },
-];
-
-export const CENTER_TYPE_OPTIONS: Option<SchoolCenterType>[] = [
-  { value: SchoolCenterType.ORD, label: 'Ordinario' },
-  { value: SchoolCenterType.CRA, label: 'Rural agrupado' },
-  { value: SchoolCenterType.CAES, label: 'Singular' },
-];
-
-const LEVEL_LABELS: Partial<Record<string, string>> = {
-  [SchoolEducationLevel.EI1]: 'Infantil 1.er ciclo',
-  [SchoolEducationLevel.EI2]: 'Infantil 2.º ciclo',
-  [SchoolEducationLevel.EP]: 'Primaria',
-  [SchoolEducationLevel.ESP]: 'Especial',
-  [SchoolEducationLevel.ESO]: 'ESO',
-  [SchoolEducationLevel.ESO1]: 'ESO 1.er ciclo',
-  [SchoolEducationLevel.ADU]: 'Adultos',
+const RAW_REGIMENS: Record<string, SchoolRegimenType> = {
+  [RawSchoolRegimenType.Public]: SchoolRegimenType.Public,
+  [RawSchoolRegimenType.PrivateConc]: SchoolRegimenType.PrivateConc,
+  [RawSchoolRegimenType.Private]: SchoolRegimenType.Private,
 };
 
-const labelsOf = <T>(options: Option<T>[], selected: T[]) =>
-  options.filter(({ value }) => selected.includes(value)).map(({ label }) => label);
+// Same labels as the list, from the value of the registry
+export const rawRegimenLabel = (t: Texts, regimen: string) =>
+  t.regimen[RAW_REGIMENS[regimen]] ?? regimen;
 
-export function regimenLabel(regimen: string): string {
-  return REGIMEN_OPTIONS.find(({ value }) => value === regimen)?.label ?? '';
-}
-
-export function levelLabel(level: string): string {
-  return LEVEL_LABELS[level] ?? level.charAt(0) + level.slice(1).toLocaleLowerCase('es');
+export function levelLabel(t: Texts, level: string): string {
+  return t.levels[level] ?? level.charAt(0) + level.slice(1).toLocaleLowerCase('es');
 }
 
 // Short summary of the main filters, shown on phones while the filters are collapsed
 export function describeFilters(
+  t: Texts,
   regimens: SchoolRegimenType[],
   levels: SchoolEducationType[],
   provinces: Province[],
 ): string {
   return [
-    labelsOf(REGIMEN_OPTIONS, regimens).join(', '),
-    labelsOf(EDUCATION_OPTIONS, levels).join(', '),
-    provinces.length === PROVINCE_OPTIONS.length
-      ? 'Las tres provincias'
-      : labelsOf(PROVINCE_OPTIONS, provinces).join(', '),
+    labelsOf(t.regimen, regimens),
+    labelsOf(t.education, levels),
+    provinces.length === Object.keys(t.province).length
+      ? t.filters.allProvinces
+      : labelsOf(t.province, provinces),
   ].join(' · ');
 }
 
@@ -136,14 +104,7 @@ export function toReadableName(text: string): string {
     .join(' ');
 }
 
-const STREET_TYPES: Record<string, string> = {
-  Calle: 'C/',
-  Avenida: 'Av.',
-  Plaza: 'Pl.',
-  Carretera: 'Ctra.',
-};
-
-export function schoolAddress(school: School): string {
+export function schoolAddress(t: Texts, school: School): string {
   const [type, ...rest] = school.dir.trim().replace(/,$/, '').split(/\s+/);
   const street = rest
     .join(' ')
@@ -153,14 +114,14 @@ export function schoolAddress(school: School): string {
   const name = toReadableName(`x ${street}`).slice(2).replace(/,$/, '');
   const noNumber = /\bS\/N\b/i.test(school.dir) ? ', s/n' : '';
 
-  return `${STREET_TYPES[type] ?? type} ${name}${noNumber}, ${school.cp} ${toReadableName(school.muni)}`;
+  return `${t.streetTypes[type] ?? type} ${name}${noNumber}, ${school.cp} ${toReadableName(school.muni)}`;
 }
 
-export function schoolSchedule(school: School): string {
+export function schoolSchedule(t: Texts, school: School): string {
   const text = school.horario.join(' ');
   if (school.jornadaContinua && text.includes('9 a 14')) {
-    return 'Jornada continua, de 9 a 14 h. Actividades hasta las 17 h.';
+    return t.school.continuousDay;
   }
-  if (text.includes('mañana y tarde')) return 'Jornada partida, mañana y tarde';
+  if (text.includes('mañana y tarde')) return t.school.splitDay;
   return text;
 }

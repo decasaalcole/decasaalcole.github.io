@@ -6,7 +6,9 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection, Point } from 'geojson';
 
 import { moreInfo } from '../helpers/school.helper';
-import { REGIMEN_OPTIONS, toReadableName } from '../helpers/labels.helper';
+import { rawRegimenLabel, toOptions, toReadableName } from '../helpers/labels.helper';
+import type { Texts } from '../i18n/es';
+import { type Language, useLanguage } from '../i18n/language';
 import { RawSchoolRegimenType, School, SchoolProperties } from '../types/types';
 import schools from '../assets/data/schools.json';
 
@@ -17,7 +19,11 @@ import './Map.css';
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 // Build the popup with DOM nodes so school data is always inserted as text, never as HTML
-function buildPopupContent(properties: SchoolProperties): HTMLElement {
+function buildPopupContent(
+  properties: SchoolProperties,
+  t: Texts,
+  language: Language,
+): HTMLElement {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -33,17 +39,17 @@ function buildPopupContent(properties: SchoolProperties): HTMLElement {
   const telLink = el('a', tel);
   telLink.href = `tel:${tel}`;
 
-  const moreInfoBtn = el('button', 'Más info');
+  const moreInfoBtn = el('button', t.map.moreInfo);
   moreInfoBtn.className = 'more-info';
   moreInfoBtn.addEventListener('click', () =>
-    window.open(moreInfo(properties.id), '_blank', 'noopener'),
+    window.open(moreInfo(properties.id, language), '_blank', 'noopener'),
   );
 
   const list = el('ul');
   list.append(
-    item('Municipio', properties.muni),
-    item('Titularidad', toReadableName(properties.reg)),
-    item('Teléfono', telLink),
+    item(t.map.town, properties.muni),
+    item(t.map.regimen, rawRegimenLabel(t, properties.reg)),
+    item(t.map.phone, telLink),
   );
 
   const container = el('div');
@@ -71,7 +77,16 @@ const lat = 39.44;
 const zoom = 7;
 
 export function Map() {
+  const { language, t } = useLanguage();
   const mapContainer = useRef<HTMLDivElement>(null);
+  const popup = useRef<maplibregl.Popup>(null);
+
+  // The map is created once, so its click handler reads the current language from here
+  const texts = useRef({ t, language });
+  useEffect(() => {
+    texts.current = { t, language };
+    popup.current?.remove();
+  }, [t, language]);
 
   useEffect(() => {
     if (!mapContainer.current) return; // wait until ref is set
@@ -176,9 +191,10 @@ export function Map() {
         const properties = e.features[0].properties as SchoolProperties;
 
         // Create a popup
-        new maplibregl.Popup()
+        const { t, language } = texts.current;
+        popup.current = new maplibregl.Popup()
           .setLngLat(coordinates)
-          .setDOMContent(buildPopupContent(properties))
+          .setDOMContent(buildPopupContent(properties, t, language))
           .addTo(map);
       }
     });
@@ -188,10 +204,10 @@ export function Map() {
 
   return (
     <div className="map-wrap">
-      <h1 className="visually-hidden">Mapa de centros</h1>
+      <h1 className="visually-hidden">{t.map.title}</h1>
       <div ref={mapContainer} className="map" />
-      <ul className="map-legend" aria-label="Colores según la titularidad">
-        {REGIMEN_OPTIONS.map(({ value, label }) => (
+      <ul className="map-legend" aria-label={t.map.legend}>
+        {toOptions(t.regimen).map(({ value, label }) => (
           <li key={value} data-regimen={value}>
             {label}
           </li>

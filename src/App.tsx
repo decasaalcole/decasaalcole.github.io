@@ -27,6 +27,7 @@ import {
   getMaxTime,
 } from './helpers/school.helper.ts';
 import { describeFilters } from './helpers/labels.helper.ts';
+import { useLanguage } from './i18n/language.ts';
 import { Footer } from './components/Footer.tsx';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { About } from './components/About';
@@ -46,6 +47,8 @@ function makeToggleHandler<T>(setter: (updater: (prev: T[]) => T[]) => void, fal
 const rawSchools = prepareSchools(baseSchools as unknown as rawSchool[], craSchools as string[]);
 
 function App() {
+  const { t } = useLanguage();
+
   // schools: null while there is no complete zip code or the search is still pending
   const [schools, setSchools] = useState<School[] | null>(null);
 
@@ -168,14 +171,13 @@ function App() {
     document.getElementById('results-head')?.scrollIntoView();
   };
 
-  let emptyMessage = 'Buscando centros…';
+  let emptyMessage = t.results.searching;
   if (!isValidZipCode) {
-    emptyMessage = 'Escribe las cinco cifras de tu código postal para ver los centros.';
+    emptyMessage = t.results.incompleteZipCode;
   } else if (schools && !(zipCode in travelTimes)) {
-    emptyMessage =
-      'No tenemos tiempos de viaje para este código postal. Comprueba que es de la Comunitat Valenciana.';
+    emptyMessage = t.results.unknownZipCode;
   } else if (schools) {
-    emptyMessage = 'No hay centros con estos filtros. Prueba a ampliar la distancia o los niveles.';
+    emptyMessage = t.results.empty;
   }
 
   const { pathname } = useLocation();
@@ -195,7 +197,7 @@ function App() {
                 <div className="search">
                   <ResultsHead
                     schools={schools}
-                    filtersSummary={describeFilters(regimenTypes, educationTypes, provinces)}
+                    filtersSummary={describeFilters(t, regimenTypes, educationTypes, provinces)}
                     filtersOpen={filtersOpen}
                     onToggleFilters={() => setFiltersOpen(!filtersOpen)}
                   />
@@ -226,7 +228,7 @@ function App() {
           />
           <Route path="/acerca-de" element={<About />} />
           <Route path="/mapa" element={<Map />} />
-          <Route path="*" element={<h1 className="not-found">No encontramos esta página</h1>} />
+          <Route path="*" element={<h1 className="not-found">{t.notFound}</h1>} />
         </Routes>
       </main>
       {!hideFooter && <Footer />}

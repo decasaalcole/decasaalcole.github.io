@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useLanguage } from '../i18n/language';
 import './ZipCodeInput.css';
 
 const LENGTH = 5;
@@ -9,6 +10,7 @@ interface ZipCodeInputProps {
 }
 
 export function ZipCodeInput({ zipCode, setZipCode }: ZipCodeInputProps) {
+  const { t } = useLanguage();
   // The app keeps the zip code as a number, which loses the leading zero of Alicante ("03001")
   const [text, setText] = useState(zipCode ? String(zipCode).padStart(LENGTH, '0') : '');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +41,7 @@ export function ZipCodeInput({ zipCode, setZipCode }: ZipCodeInputProps) {
 
   return (
     <div className="zip">
-      <label htmlFor="zip-code">Tu código postal</label>
+      <label htmlFor="zip-code">{t.hero.zipCode}</label>
       <div className="zip__field">
         <input
           ref={inputRef}
@@ -54,7 +56,7 @@ export function ZipCodeInput({ zipCode, setZipCode }: ZipCodeInputProps) {
           onClick={handleClick}
         />
         {text && (
-          <button type="button" aria-label="Borrar código postal" onClick={handleClear}>
+          <button type="button" aria-label={t.hero.clearZipCode} onClick={handleClear}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>

@@ -99,6 +99,12 @@ Plain CSS with nesting, one file per component. Colors, fonts and the page gutte
 
 The zip code is stored as a number, so Alicante codes lose their leading zero (`03001` is `3001`). Compare it with `Number(school.cp)`, never as a string.
 
+### Languages
+
+The web is in Castellano and Valencià. All interface texts are in `src/i18n/es.ts` and `src/i18n/va.ts`: `va.ts` must have the same keys as `es.ts` or the build fails. Components read them with `useLanguage()`; do not write texts in the components.
+
+The first visit uses the browser language (`ca` means Valencià) and falls back to Castellano. The choice made in the header is saved in `localStorage` (`language`). School names and streets are shown as the registry writes them, in both languages.
+
 ### Types
 
 All shared types are in `src/types/types.ts`. The `School` interface extends `rawSchool` with computed fields (`dist`, `time`, `cra`, `caes`, `jornadaContinua`, `reduNiveles`, `num`). Enum values use short codes (e.g. `SchoolRegimenType.Public = 'PUB'`) which differ from the raw CSV values in `RawSchoolRegimenType`.

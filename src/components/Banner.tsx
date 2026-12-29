@@ -6,6 +6,7 @@ export function Banner() {
     <img
       src={bannerImg}
       alt="Per una educació pública, de qualitat i en valencià"
+      lang="ca-valencia"
       className="banner"
     />
   );

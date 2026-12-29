@@ -1,0 +1,48 @@
+.language {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+
+  button {
+    min-width: 46px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    &:hover {
+      background: var(--soft);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--selected-bg);
+      color: var(--selected-ink);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  /* On phones only the short name is visible; screen readers always get the full one */
+  @media (max-width: 899px) {
+    .language__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .language__short {
+      display: none;
+    }
+  }
+}

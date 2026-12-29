@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useLanguage } from '../i18n/language';
 import { School } from '../types/types';
 import noResults from '../assets/icons/no_results.svg';
 import { Banner } from './Banner';
@@ -22,16 +23,17 @@ export function ResultsHead({
   filtersOpen,
   onToggleFilters,
 }: ResultsHeadProps) {
+  const { t } = useLanguage();
   // useGrouping: Spanish leaves four-digit numbers without a separator by default
-  const total = schools?.length.toLocaleString('es-ES', { useGrouping: true });
+  const total = schools?.length.toLocaleString(t.locale, { useGrouping: true });
 
   return (
     <div className="results-head" id="results-head">
       <h2 aria-live="polite">
-        {schools ? `${total} ${schools.length === 1 ? 'centro' : 'centros'}` : 'Centros'}
-        {!!schools?.length && (
-          <span className="results-head__order">, del más cercano al más lejano</span>
-        )}
+        {schools
+          ? `${total} ${schools.length === 1 ? t.results.one : t.results.many}`
+          : t.results.title}
+        {!!schools?.length && <span className="results-head__order">{t.results.order}</span>}
       </h2>
       <button
         type="button"
@@ -40,7 +42,7 @@ export function ResultsHead({
         aria-controls="filters"
         onClick={onToggleFilters}
       >
-        {filtersOpen ? 'Cerrar' : 'Filtrar'}
+        {filtersOpen ? t.filters.close : t.filters.open}
       </button>
       {!filtersOpen && <p>{filtersSummary}</p>}
     </div>
@@ -53,6 +55,7 @@ interface ResultsProps {
 }
 
 export function Results({ schools, emptyMessage }: ResultsProps) {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   // go back to the first schools when the results change
@@ -92,7 +95,7 @@ export function Results({ schools, emptyMessage }: ResultsProps) {
             className="primary-btn"
             onClick={() => setVisible(visible + PAGE_SIZE)}
           >
-            Ver más centros
+            {t.results.more}
           </button>
         </div>
       )}

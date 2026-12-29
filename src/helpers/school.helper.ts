@@ -1,3 +1,4 @@
+import type { Language } from '../i18n/language';
 import {
   School,
   SchoolDayType,
@@ -181,6 +182,7 @@ export function getMaxDistance(codes: ToZipCodeDistTime[] | null): number {
   return Math.ceil(codes.reduce((max, c) => Math.max(max, c.dist), 0) / 10) * 10;
 }
 
-export function moreInfo(codigo: string): string {
-  return `https://ceice.gva.es/es/web/centros-docentes/consulta-general?viewUrl162652993=/abc/i_guiadecentros/es/centro.asp&codi=${codigo}`;
+// The record of a school in the Guia de Centres Docents of the Generalitat
+export function moreInfo(codigo: string, language: Language): string {
+  return `https://xacen.gva.es/xacen-frontend/centro?codigoCentro=${codigo}&lang=${language}`;
 }

@@ -1,3 +1,5 @@
+import { useLanguage } from '../i18n/language';
+import { RichText } from './RichText';
 import './About.css';
 
 // Import metadata files
@@ -9,91 +11,61 @@ import {
 import { total_schools, timestamp as schoolTimestamp } from '../assets/data/schools.metadata.json';
 
 export function About() {
-  const formattedSchools = total_schools.toLocaleString('es-ES');
-  const formattedTravelTimes = travel_times.toLocaleString('es-ES');
-  const formattedPostalCodes = postal_codes.toLocaleString('es-ES');
+  const { t } = useLanguage();
+  const number = (value: number) => value.toLocaleString(t.locale);
+  const date = (value: string) => new Date(value).toLocaleDateString(t.locale);
 
   return (
     <div className="about-container">
-      <h1>Sobre De casa al cole</h1>
-      <p>
-        Proyecto desarrollado por un grupo de colegas con el objetivo de ayudar a familias y
-        profesionales de la educación a encontrar el colegio más cercano a su domicilio.
-      </p>
-      <h2>Metadatos</h2>
+      <h1>{t.about.title}</h1>
+      <p>{t.about.intro}</p>
+      <h2>{t.about.metadata}</h2>
       <ul>
         <li>
-          Escuelas:
+          {t.about.schools}
           <ul>
             <li>
-              {' '}
-              Número de centros: <strong>{formattedSchools}</strong>
+              {t.about.schoolCount}: <strong>{number(total_schools)}</strong>
             </li>
             <li>
-              {' '}
-              Ultima actualización :{' '}
-              <strong>{new Date(schoolTimestamp).toLocaleDateString('es-ES')}</strong>
+              {t.about.updated}: <strong>{date(schoolTimestamp)}</strong>
             </li>
           </ul>
         </li>
         <li>
-          Tiempos de viaje
+          {t.about.travelTimes}
           <ul>
             <li>
-              Última actualización:{' '}
-              <strong>{new Date(travelTimesTimestamp).toLocaleDateString('es-ES')}</strong>
+              {t.about.updated}: <strong>{date(travelTimesTimestamp)}</strong>
             </li>
             <li>
-              Rutas: <strong>{formattedTravelTimes}</strong>
+              {t.about.routes}: <strong>{number(travel_times)}</strong>
             </li>
             <li>
-              Códigos postales: <strong>{formattedPostalCodes}</strong>
+              {t.about.zipCodes}: <strong>{number(postal_codes)}</strong>
             </li>
           </ul>
         </li>
       </ul>
-      <h2>Fuentes</h2>
+      <h2>{t.about.sources}</h2>
       <ul>
-        <li>
-          Datos de las escuelas extraídos de la{' '}
-          <a href="https://ceice.gva.es/es/web/centros-docentes/guia-de-centros-docentes">
-            Guia de Centres Docents
-          </a>{' '}
-          de la Conselleria d'Educacio, Cultura, Universitats, i Ocupació de la Generalitat
-          Valenciana
-        </li>
-        <li>
-          Códigos postales derivados del juego de datos de direcciones postales del proyecto{' '}
-          <a href="https://www.cartociudad.es/web/portal">Cartociudad</a>, disponibles en el{' '}
-          <a href="https://centrodedescargas.cnig.es/CentroDescargas/cartociudad">
-            Centro de descargas del CNIG
-          </a>
-        </li>
-        <li>
-          Tiempos de viaje calculados utilizando el motor de rutas{' '}
-          <a href="https://github.com/Project-OSRM/osrm-backend">OSRM</a> a partir de la red de
-          carreteras extraída de <a href="https://osm.org">OpenStreetMap</a> publicado por{' '}
-          <a href="https://download.geofabrik.de/europe/spain/valencia.html">Geofabrik</a>
-        </li>
-        <li>
-          Mapa renderizado con <a href="https://maplibre.org">MapLibre GL JS</a> usando teselas de{' '}
-          <a href="https://maps.black">maps.black</a> basadas en datos de{' '}
-          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>{' '}
-          (licencia <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>)
-        </li>
+        {t.about.sourceList.map((source) => (
+          <li key={source}>
+            <RichText text={source} />
+          </li>
+        ))}
       </ul>
-      <h2>Contacto</h2>
+      <h2>{t.about.contact}</h2>
       <p>
-        Para sugerencias, correcciones o dudas, puedes contactar con el equipo en{' '}
-        <a href="mailto:info@decasaalcole.es">info@decasaalcole.es</a>.
+        <RichText text={t.about.contactText} />
       </p>
-      <h2>Créditos</h2>
-      <p>Idea original:</p>
+      <h2>{t.about.credits}</h2>
+      <p>{t.about.idea}</p>
       <ul>
         <li>Alicia Rodrigo Valero</li>
       </ul>
       <p>
-        Proyecto desarrollado en <a href="https://github.com/decasaalcole/">abierto</a> por:
+        <RichText text={t.about.developers} />
       </p>
       <ul>
         <li>
@@ -112,7 +84,7 @@ export function About() {
           <a href="https://www.linkedin.com/in/danigaston/">Daniel Gastón</a>
         </li>
       </ul>
-      <p>Docentes colaboradores:</p>
+      <p>{t.about.teachers}</p>
       <ul>
         <li>Alicia Rodrigo Valero</li>
         <li>Enrique Perez Monzó</li>

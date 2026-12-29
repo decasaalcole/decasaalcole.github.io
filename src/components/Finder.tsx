@@ -1,13 +1,8 @@
 import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 import { FilterType, FinderProps } from '../types/types';
-import {
-  CENTER_TYPE_OPTIONS,
-  DAY_TYPE_OPTIONS,
-  EDUCATION_OPTIONS,
-  PROVINCE_OPTIONS,
-  REGIMEN_OPTIONS,
-} from '../helpers/labels.helper';
+import { toOptions } from '../helpers/labels.helper';
+import { useLanguage } from '../i18n/language';
 import { Banner } from './Banner';
 import { Btn } from './btns/Btn';
 import { FilterGroup } from './FilterGroup';
@@ -33,28 +28,33 @@ export function Finder({
   isOpen,
   onClose,
 }: FinderProps) {
+  const { t } = useLanguage();
   const isDistance = filterType === FilterType.Distance;
-  const limitTitle = isDistance ? 'Distancia máxima' : 'Tiempo máximo';
+  const limitTitle = isDistance ? t.filters.maxDistance : t.filters.maxTime;
 
   return (
-    <aside id="filters" className={isOpen ? 'finder finder--open' : 'finder'} aria-label="Filtros">
-      <h2>Filtros</h2>
+    <aside
+      id="filters"
+      className={isOpen ? 'finder finder--open' : 'finder'}
+      aria-label={t.filters.title}
+    >
+      <h2>{t.filters.title}</h2>
 
       <FilterGroup
-        title="Nivel educativo"
-        options={EDUCATION_OPTIONS}
+        title={t.filters.education}
+        options={toOptions(t.education)}
         selected={educationTypes}
         onToggle={setEducationTypes}
       />
       <FilterGroup
-        title="Titularidad"
-        options={REGIMEN_OPTIONS}
+        title={t.filters.regimen}
+        options={toOptions(t.regimen)}
         selected={regimenTypes}
         onToggle={setRegimenTypes}
       />
       <FilterGroup
-        title="Jornada"
-        options={DAY_TYPE_OPTIONS}
+        title={t.filters.dayType}
+        options={toOptions(t.dayType)}
         selected={dayTypes}
         onToggle={setDayTypes}
       />
@@ -75,13 +75,13 @@ export function Finder({
         />
         <div className="filter-group__options">
           <Btn
-            text="Por distancia"
+            text={t.filters.byDistance}
             value={FilterType.Distance}
             selected={isDistance}
             setSelected={setFilterType}
           />
           <Btn
-            text="Por tiempo"
+            text={t.filters.byTime}
             value={FilterType.Time}
             selected={!isDistance}
             setSelected={setFilterType}
@@ -90,20 +90,20 @@ export function Finder({
       </div>
 
       <FilterGroup
-        title="Provincia"
-        options={PROVINCE_OPTIONS}
+        title={t.filters.province}
+        options={toOptions(t.province)}
         selected={provinces}
         onToggle={setProvinces}
       />
       <FilterGroup
-        title="Tipo de centro"
-        options={CENTER_TYPE_OPTIONS}
+        title={t.filters.centerType}
+        options={toOptions(t.centerType)}
         selected={centerTypes}
         onToggle={setCenterTypes}
       />
 
       <button type="button" className="primary-btn finder__close" onClick={onClose}>
-        Ver los centros
+        {t.filters.apply}
       </button>
       <div className="finder__banner">
         <Banner />

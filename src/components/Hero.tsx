@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/language';
 import { ZipCodeInput } from './ZipCodeInput';
 import './Hero.css';
 
@@ -7,11 +8,13 @@ interface HeroProps {
 }
 
 export function Hero({ zipCode, setZipCode }: HeroProps) {
+  const { t } = useLanguage();
+
   return (
     <section className="hero">
       <div className="hero__text">
-        <h1>¿Qué coles tienes cerca de casa?</h1>
-        <p>Escribe tu código postal y los ordenamos por tiempo de viaje en coche.</p>
+        <h1>{t.hero.title}</h1>
+        <p>{t.hero.text}</p>
       </div>
       <ZipCodeInput zipCode={zipCode} setZipCode={setZipCode} />
     </section>
