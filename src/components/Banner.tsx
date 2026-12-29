@@ -3,10 +3,10 @@ import './Banner.css';
 
 export function Banner() {
   return (
-    <div className="banner">
-      <div className="banner__crop">
-        <img src={bannerImg} alt="" className="banner__image" />
-      </div>
-    </div>
+    <img
+      src={bannerImg}
+      alt="Per una educació pública, de qualitat i en valencià"
+      className="banner"
+    />
   );
 }

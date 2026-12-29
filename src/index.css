@@ -1,54 +1,45 @@
 :root {
-  /* ── Primary: electric blue ── */
-  --primary-color: #3b82f6;
-  --primary-color-hover: #2563eb;
-  --primary-color-light: #eff6ff;
-  --primary-color-ultra-light: #f0f7ff;
+  /* ── Brand: slate and red come from the logo ── */
+  --yellow: #ffcf40;
+  --slate: #415162;
+  --red: #e30613;
+  --on-red: #ffffff;
 
-  /* ── Header / brand navy ── */
-  --header-bg: #1e3a5f;
-  --header-bg-dark: #162d4a;
+  /* ── Surfaces and text ── */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --soft: #f2f3f4;
+  --ink: #25303b;
+  --muted: #5b6875;
+  --line: #d9dee3;
 
-  /* ── Accent: coral — only for main CTA ── */
-  --accent-color: #f06030;
-  --accent-color-hover: #d94e21;
+  /* ── Search band ── */
+  --hero-bg: var(--yellow);
+  --hero-ink: #25303b;
+  --tile-bg: var(--slate);
+  --tile-ink: #ffffff;
 
-  /* ── Secondary (text, nav) ── */
-  --secondary-color: #1e3a5f;
-  --secondary-color-hover: #162d4a;
-  --secondary-color-light: #eef4ff;
+  /* ── Selected filters ── */
+  --selected-bg: var(--slate);
+  --selected-ink: #ffffff;
 
-  /* ── Neutrals ── */
-  --white-color: #ffffff;
-  --bg-color: #f3f4f6;
+  --time: var(--ink);
 
-  --gray-color: #9ca3af;
-  --light-gray-color: #f1f5f9;
-  --ultra-light-gray-color: #f9fafb;
-  --dark-gray-color: #6b7280;
-  --dark-blue-gray-color: #111827;
+  /* ── Ownership regime (the map uses the same values, see Map.tsx) ── */
+  --color-pub: #0b6e8f;
+  --color-conc: #7a3e9d;
+  --color-priv: #a34a00;
 
-  --border-color: #e5e7eb;
-  --border-light-color: #f3f4f6;
+  /* ── Layout and type ── */
+  --gutter: clamp(16px, 5vw, 72px);
+  --font-heading: 'Lexend Variable', 'Trebuchet MS', sans-serif;
 
-  /* ── Status ── */
-  --red-color: #ef4444;
-  --green-color: #10b981;
-  --warning-color: #f59e0b;
-
-  /* ── School type accents ── */
-  --color-pub: #3b82f6;
-  --color-conc: #7c3aed;
-  --color-priv: #f59e0b;
-
-  /* ── Typography ── */
-  font-family: 'Inter Variable', sans-serif;
+  font-family: 'Inter Variable', system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
   color-scheme: light dark;
-  color: var(--dark-blue-gray-color);
-  background-color: var(--bg-color);
+  color: var(--ink);
+  background-color: var(--bg);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -56,106 +47,71 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--gray-color) var(--white-color);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151c24;
+    --surface: #1e2832;
+    --soft: #2a3642;
+    --ink: #f3f5f7;
+    --muted: #aebac5;
+    --line: #384655;
+
+    --hero-bg: #2c3947;
+    --hero-ink: #ffffff;
+    --tile-bg: var(--yellow);
+    --tile-ink: #25303b;
+
+    --selected-bg: var(--yellow);
+    --selected-ink: #25303b;
+
+    --time: var(--yellow);
+
+    --color-pub: #6cc5e0;
+    --color-conc: #d0a6ea;
+    --color-priv: #f5a55c;
+  }
 }
 
-a {
-  font-weight: 500;
-  color: var(--primary-color);
-  text-decoration: none;
-}
-a:hover {
-  color: var(--primary-color-hover);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
   margin: 0;
+  min-height: 100vh;
 }
 
-h1 {
-  font-size: 1.5rem;
-  line-height: 1.2;
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-h2 {
-  font-weight: 700;
-  margin-bottom: 0;
-  margin-top: 5px;
+a {
+  color: var(--color-pub);
 }
 
 button {
-  border-radius: 8px;
-  border: 1.5px solid var(--border-color);
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--white-color);
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  transition: border-color 0.2s;
 }
-button:hover {
-  border-color: var(--primary-color);
-}
-button:focus,
-button:focus-visible {
-  outline: 2px solid var(--primary-color);
+
+:focus-visible {
+  outline: 3px solid var(--color-pub);
   outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: var(--dark-blue-gray-color);
-    background-color: var(--bg-color);
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary-color: #60a5fa;
-    --primary-color-hover: #3b82f6;
-    --primary-color-light: #1e3a5f;
-    --primary-color-ultra-light: #162d4a;
-
-    --header-bg: #0f1f36;
-    --header-bg-dark: #0a1628;
-
-    --accent-color: #f06030;
-    --accent-color-hover: #d94e21;
-
-    --secondary-color: #93c5fd;
-    --secondary-color-light: #1e293b;
-
-    --white-color: #ffffff;
-    --bg-color: #0f172a;
-
-    --gray-color: #9ca3af;
-    --light-gray-color: #1e293b;
-    --ultra-light-gray-color: #0f172a;
-    --dark-gray-color: #cbd5e1;
-    --dark-blue-gray-color: #f1f5f9;
-
-    --border-color: #334155;
-    --border-light-color: #1e293b;
-
-    --red-color: #f87171;
-    --green-color: #34d399;
-    --warning-color: #fbbf24;
-
-    --color-pub: #60a5fa;
-    --color-conc: #a78bfa;
-    --color-priv: #fcd34d;
-
-    color: #f1f5f9;
-    background-color: #0f172a;
-  }
-
-  button {
-    background-color: #1e293b;
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

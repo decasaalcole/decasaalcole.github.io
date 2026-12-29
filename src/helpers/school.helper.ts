@@ -156,10 +156,6 @@ export function filterSchoolsByTimeOrDistance(
   return schools.filter((school) => school[field] <= filterValue);
 }
 
-export function buildAddress(school: School) {
-  return `${school.dir.trim()}, ${school.cp} ${school.muni}`;
-}
-
 export function prepareSchools(rawSchools: rawSchool[], craSchools: string[]): School[] {
   return rawSchools.map((rawSchool) => ({
     ...rawSchool,

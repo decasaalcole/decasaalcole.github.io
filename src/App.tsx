@@ -1,6 +1,7 @@
 import { Header } from './components/Header.tsx';
 import { Finder } from './components/Finder.tsx';
-import { Results } from './components/Results.tsx';
+import { Hero } from './components/Hero.tsx';
+import { Results, ResultsHead } from './components/Results.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import {
   SchoolRegimenType,
@@ -25,9 +26,9 @@ import {
   getMaxDistance,
   getMaxTime,
 } from './helpers/school.helper.ts';
+import { describeFilters } from './helpers/labels.helper.ts';
 import { Footer } from './components/Footer.tsx';
-import { Banner } from './components/Banner.tsx';
-import { Routes, Route, NavLink, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { About } from './components/About';
 import { Map } from './components/Map';
 
@@ -45,8 +46,11 @@ function makeToggleHandler<T>(setter: (updater: (prev: T[]) => T[]) => void, fal
 const rawSchools = prepareSchools(baseSchools as unknown as rawSchool[], craSchools as string[]);
 
 function App() {
-  // schools
-  const [schools, setSchools] = useState<School[]>([]);
+  // schools: null while there is no complete zip code or the search is still pending
+  const [schools, setSchools] = useState<School[] | null>(null);
+
+  // filters panel, only collapsible on phones
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // filters
   const [zipCode, setZipCode] = useState(46113);
@@ -83,8 +87,8 @@ function App() {
 
   // clear results as soon as the zip code becomes invalid
   const isValidZipCode = zipCode.toString().length > 3 && zipCode.toString().length < 6;
-  if (!isValidZipCode && schools.length > 0) {
-    setSchools([]);
+  if (!isValidZipCode && schools) {
+    setSchools(null);
   }
 
   // Filter schools with debounce of 500ms
@@ -159,61 +163,70 @@ function App() {
   const handleFilterValueChange = (value: number | number[]) =>
     setFilterValue(Array.isArray(value) ? value[0] : value);
 
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    document.getElementById('results-head')?.scrollIntoView();
+  };
+
+  let emptyMessage = 'Buscando centros…';
+  if (!isValidZipCode) {
+    emptyMessage = 'Escribe las cinco cifras de tu código postal para ver los centros.';
+  } else if (schools && !(zipCode in travelTimes)) {
+    emptyMessage =
+      'No tenemos tiempos de viaje para este código postal. Comprueba que es de la Comunitat Valenciana.';
+  } else if (schools) {
+    emptyMessage = 'No hay centros con estos filtros. Prueba a ampliar la distancia o los niveles.';
+  }
+
   const { pathname } = useLocation();
   const isMapRoute = pathname === '/mapa';
   const hideFooter = isMapRoute && window.innerWidth < 700;
 
   return (
-    <div className={isMapRoute ? 'app app--map-page' : 'app'}>
+    <div className="app">
       <Header />
-      {pathname === '/' && <Banner />}
-      <nav>
-        <NavLink to="/" end>
-          Inicio
-        </NavLink>
-        <NavLink to="/mapa">Mapa</NavLink>
-        <NavLink to="/acerca-de">Acerca de</NavLink>
-      </nav>
       <main className={isMapRoute ? 'page page--map' : 'page'}>
         <Routes>
           <Route
             path="/"
             element={
               <>
-                <Finder
-                  zipCode={zipCode}
-                  setZipCode={setZipCode}
-                  regimenTypes={regimenTypes}
-                  setRegimenTypes={handleRegimenTypeChange}
-                  educationTypes={educationTypes}
-                  setEducationTypes={handleEducationTypeChange}
-                  dayTypes={dayTypes}
-                  setDayTypes={handleDayTypesChange}
-                  provinces={provinces}
-                  setProvinces={handleProvinceChange}
-                  centerTypes={centerTypes}
-                  setCenterTypes={handleCenterTypeChange}
-                  filterType={filterType}
-                  setFilterType={setFilterType}
-                  filterValue={filterValue}
-                  setFilterValue={handleFilterValueChange}
-                  maxTime={maxTime}
-                  maxDistance={maxDistance}
-                />
-                <Results schools={schools} />
+                <Hero zipCode={zipCode} setZipCode={setZipCode} />
+                <div className="search">
+                  <ResultsHead
+                    schools={schools}
+                    filtersSummary={describeFilters(regimenTypes, educationTypes, provinces)}
+                    filtersOpen={filtersOpen}
+                    onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+                  />
+                  <Finder
+                    regimenTypes={regimenTypes}
+                    setRegimenTypes={handleRegimenTypeChange}
+                    educationTypes={educationTypes}
+                    setEducationTypes={handleEducationTypeChange}
+                    dayTypes={dayTypes}
+                    setDayTypes={handleDayTypesChange}
+                    provinces={provinces}
+                    setProvinces={handleProvinceChange}
+                    centerTypes={centerTypes}
+                    setCenterTypes={handleCenterTypeChange}
+                    filterType={filterType}
+                    setFilterType={setFilterType}
+                    filterValue={filterValue}
+                    setFilterValue={handleFilterValueChange}
+                    maxTime={maxTime}
+                    maxDistance={maxDistance}
+                    isOpen={filtersOpen}
+                    onClose={closeFilters}
+                  />
+                  <Results schools={schools} emptyMessage={emptyMessage} />
+                </div>
               </>
             }
           />
           <Route path="/acerca-de" element={<About />} />
           <Route path="/mapa" element={<Map />} />
-          <Route
-            path="*"
-            element={
-              <h2 style={{ textAlign: 'center', marginBottom: '3em' }}>
-                404 - Página no encontrada
-              </h2>
-            }
-          />
+          <Route path="*" element={<h1 className="not-found">No encontramos esta página</h1>} />
         </Routes>
       </main>
       {!hideFooter && <Footer />}

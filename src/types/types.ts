@@ -43,13 +43,6 @@ export enum Province {
   Alicante = 'Alacant',
 }
 
-export interface StepProps {
-  number: number;
-  title: string;
-  children: React.ReactNode;
-  counterIcon: string;
-}
-
 export type BtnValue =
   | SchoolRegimenType
   | SchoolEducationType
@@ -59,8 +52,6 @@ export type BtnValue =
   | FilterType;
 
 export interface FinderProps {
-  zipCode: number;
-  setZipCode: (zipCode: number) => void;
   regimenTypes: SchoolRegimenType[];
   setRegimenTypes: (value: SchoolRegimenType) => void;
   educationTypes: SchoolEducationType[];
@@ -77,6 +68,8 @@ export interface FinderProps {
   setFilterValue: (value: number | number[]) => void;
   maxTime: number;
   maxDistance: number;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export interface BtnProps<T extends BtnValue = BtnValue> {
@@ -84,20 +77,6 @@ export interface BtnProps<T extends BtnValue = BtnValue> {
   value: T;
   selected: boolean;
   setSelected: (value: T) => void;
-  filter?: boolean;
-  color?: string;
-}
-
-export interface CardBtnProps {
-  text: string;
-  action: () => void;
-}
-
-export interface PaginationProps {
-  page: number;
-  modifyPage: (page: number) => void;
-  disablePrev: boolean;
-  disableNext: boolean;
 }
 
 export interface RawTime {

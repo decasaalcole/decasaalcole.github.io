@@ -83,13 +83,21 @@ Uses `HashRouter`, so URLs look like `/#/mapa` and GitHub Pages needs no rewrite
 
 | Path | Component |
 |------|-----------|
-| `/` | Finder + Results (main search) |
+| `/` | Hero (zip code) + Finder (filters) + Results |
 | `/mapa` | Map (MapLibre GL, OpenFreeMap tiles) |
 | `/acerca-de` | About |
 
 ### Map
 
 `Map.tsx` renders all schools as a MapLibre GL layer using `schools.json` directly (no filter applied). Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
+
+### Styling
+
+Plain CSS with nesting, one file per component. Colors, fonts and the page gutter are custom properties in `src/index.css`, with the dark theme overriding them under `prefers-color-scheme`; components should use those variables, not literal colors. The map cannot read them, so `Map.tsx` repeats the regimen colors. Slate and red come from the logo. Layout switches from one to two columns at 900px; below that, the filters are collapsed behind a button.
+
+`src/helpers/labels.helper.ts` holds the filter labels and turns the registry's capitalized names, addresses and schedules into readable text.
+
+The zip code is stored as a number, so Alicante codes lose their leading zero (`03001` is `3001`). Compare it with `Number(school.cp)`, never as a string.
 
 ### Types
 

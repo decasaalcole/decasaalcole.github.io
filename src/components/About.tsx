@@ -1,4 +1,3 @@
-import '../index.css';
 import './About.css';
 
 // Import metadata files
@@ -16,12 +15,12 @@ export function About() {
 
   return (
     <div className="about-container">
-      <h2>Sobre Decasaalcole</h2>
+      <h1>Sobre De casa al cole</h1>
       <p>
         Proyecto desarrollado por un grupo de colegas con el objetivo de ayudar a familias y
         profesionales de la educación a encontrar el colegio más cercano a su domicilio.
       </p>
-      <h3>Metadatos</h3>
+      <h2>Metadatos</h2>
       <ul>
         <li>
           Escuelas:
@@ -53,7 +52,7 @@ export function About() {
           </ul>
         </li>
       </ul>
-      <h3>Fuentes</h3>
+      <h2>Fuentes</h2>
       <ul>
         <li>
           Datos de las escuelas extraídos de la{' '}
@@ -83,12 +82,12 @@ export function About() {
           (licencia <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>)
         </li>
       </ul>
-      <h3>Contacto</h3>
+      <h2>Contacto</h2>
       <p>
         Para sugerencias, correcciones o dudas, puedes contactar con el equipo en{' '}
         <a href="mailto:info@decasaalcole.es">info@decasaalcole.es</a>.
       </p>
-      <h3>Créditos</h3>
+      <h2>Créditos</h2>
       <p>Idea original:</p>
       <ul>
         <li>Alicia Rodrigo Valero</li>

@@ -1,87 +1,92 @@
-.results {
+.results-head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 200px;
-  background-color: var(--bg-color);
-  padding: 20px 0 36px;
-  gap: 8px;
-  overflow-x: hidden;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
 
   h2 {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--dark-blue-gray-color);
-    text-align: center;
-    margin: 4px 0 0;
-    padding: 0 20px;
-    letter-spacing: -0.2px;
+    font-size: 1.25rem;
   }
 
-  .total {
-    font-size: 0.8125rem;
-    color: var(--dark-gray-color);
-    text-align: center;
-    font-weight: 500;
+  p {
+    flex-basis: 100%;
     margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
   }
 
-  .no-results {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    width: 100%;
-    padding: 40px 20px;
-
-    img {
-      width: 52px;
-      height: 52px;
-      opacity: 0.35;
-      margin-bottom: 14px;
-    }
-
-    p {
-      font-size: 0.9375rem;
-      color: var(--dark-gray-color);
-      text-align: center;
-      max-width: 280px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-  }
-
-  .results-footer {
+  .results-head__order {
     display: none;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 8px 20px 0;
   }
 
-  .schools-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    gap: 8px;
-    padding: 4px 12px 0;
+  .results-head__toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--selected-bg);
+    color: var(--selected-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
 
-  @media (prefers-color-scheme: dark) {
-    background-color: #0f172a;
+  @media (min-width: 900px) {
+    padding-bottom: 20px;
 
     h2 {
-      color: #f1f5f9;
+      font-size: 1.5rem;
     }
 
-    .total {
-      color: #94a3b8;
+    .results-head__order {
+      display: inline;
     }
 
-    .no-results p {
-      color: #94a3b8;
+    p,
+    .results-head__toggle {
+      display: none;
     }
+  }
+}
+
+.results {
+  min-width: 0;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .results__banner {
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .results__more {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 900px) {
+    .results__banner {
+      display: none;
+    }
+  }
+}
+
+.results--empty {
+  padding: 48px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+
+  img {
+    opacity: 0.5;
+  }
+
+  p {
+    max-width: 44ch;
+    margin: 12px 0 0;
   }
 }

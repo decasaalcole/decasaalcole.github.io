@@ -6,6 +6,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection, Point } from 'geojson';
 
 import { moreInfo } from '../helpers/school.helper';
+import { toReadableName } from '../helpers/labels.helper';
 import { RawSchoolRegimenType, School, SchoolProperties } from '../types/types';
 import schools from '../assets/data/schools.json';
 
@@ -41,8 +42,8 @@ function buildPopupContent(properties: SchoolProperties): HTMLElement {
   const list = el('ul');
   list.append(
     item('Municipio', properties.muni),
-    item('Regimen', properties.reg),
-    item('Telefono', telLink),
+    item('Titularidad', toReadableName(properties.reg)),
+    item('Teléfono', telLink),
   );
 
   const container = el('div');
@@ -67,20 +68,20 @@ export function Map() {
     > = {
       fiord: [
         RawSchoolRegimenType.Public,
-        '#ccebc5',
+        '#6cc5e0',
         RawSchoolRegimenType.Private,
-        '#fbb4ae',
+        '#f5a55c',
         RawSchoolRegimenType.PrivateConc,
-        '#b3cde3',
+        '#d0a6ea',
         '#FF0000',
       ],
       positron: [
         RawSchoolRegimenType.Public,
-        '#66c2a5',
+        '#0b6e8f',
         RawSchoolRegimenType.Private,
-        '#8da0cb',
+        '#a34a00',
         RawSchoolRegimenType.PrivateConc,
-        '#fc8d62',
+        '#7a3e9d',
         '#FF0000',
       ],
     };
@@ -128,8 +129,8 @@ export function Map() {
             id: school.codigo,
             cp: school.cp,
             reg: school.reg,
-            deno: school.deno,
-            muni: school.muni,
+            deno: toReadableName(school.denGenEs),
+            muni: toReadableName(school.muni),
             tel: school.tel,
           },
           geometry: {
@@ -202,6 +203,7 @@ export function Map() {
 
   return (
     <div className="map-wrap">
+      <h1 className="visually-hidden">Mapa de centros</h1>
       <div ref={mapContainer} className="map" />
     </div>
   );
