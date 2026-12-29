@@ -1,6 +1,6 @@
 :root {
   /* ── Brand: slate and red come from the logo ── */
-  --yellow: #ffcf40;
+  --sky: #a9d8f5;
   --slate: #415162;
   --red: #e30613;
   --on-red: #ffffff;
@@ -14,7 +14,7 @@
   --line: #d9dee3;
 
   /* ── Search band ── */
-  --hero-bg: var(--yellow);
+  --hero-bg: var(--sky);
   --hero-ink: #25303b;
   --tile-bg: var(--slate);
   --tile-ink: #ffffff;
@@ -58,13 +58,13 @@
 
     --hero-bg: #2c3947;
     --hero-ink: #ffffff;
-    --tile-bg: var(--yellow);
+    --tile-bg: var(--sky);
     --tile-ink: #25303b;
 
-    --selected-bg: var(--yellow);
+    --selected-bg: var(--sky);
     --selected-ink: #25303b;
 
-    --time: var(--yellow);
+    --time: var(--sky);
 
     --color-pub: #6cc5e0;
     --color-conc: #d0a6ea;
