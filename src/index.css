@@ -16,8 +16,7 @@
   /* ── Search band ── */
   --hero-bg: var(--sky);
   --hero-ink: #25303b;
-  --tile-bg: var(--slate);
-  --tile-ink: #ffffff;
+  --zip-line: var(--slate);
 
   /* ── Selected filters ── */
   --selected-bg: var(--slate);
@@ -58,8 +57,7 @@
 
     --hero-bg: #2c3947;
     --hero-ink: #ffffff;
-    --tile-bg: var(--sky);
-    --tile-ink: #25303b;
+    --zip-line: var(--sky);
 
     --selected-bg: var(--sky);
     --selected-ink: #25303b;

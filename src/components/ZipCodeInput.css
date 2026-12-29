@@ -1,77 +1,58 @@
 .zip {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
 
   label {
     font-weight: 600;
   }
 
   .zip__field {
-    --tile: clamp(50px, 14vw, 58px);
-
     position: relative;
-    width: fit-content;
   }
 
   input {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
     width: 100%;
+    height: 68px;
+    padding: 0 60px 0 20px;
+    border: 2px solid var(--zip-line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 2.125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  button {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
-    opacity: 0;
-    /* iOS zooms in on fields below 16px */
-    font-size: 16px;
-    cursor: text;
-  }
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    transform: translateY(-50%);
 
-  .zip__tiles {
-    display: flex;
-    gap: calc(var(--tile) * 0.12);
-  }
-
-  .zip__tile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--tile);
-    height: calc(var(--tile) * 1.16);
-    background: var(--tile-bg);
-    color: var(--tile-ink);
-    font-family: var(--font-heading);
-    font-size: calc(var(--tile) * 0.72);
-    font-weight: 500;
-    line-height: 1;
-    transform: rotate(-7deg);
-
-    &:nth-child(2) {
-      transform: rotate(-3deg);
-    }
-    &:nth-child(3) {
-      transform: rotate(-9deg);
-    }
-    &:nth-child(4) {
-      transform: rotate(-4deg);
-    }
-    &:nth-child(5) {
-      background: var(--red);
-      color: var(--on-red);
-      transform: rotate(6deg);
+    &:hover {
+      background: var(--soft);
+      color: var(--ink);
     }
   }
 
-  input:focus + .zip__tiles .zip__tile--active {
-    outline: 3px solid var(--hero-ink);
-    outline-offset: 3px;
-  }
-
-  @media (min-width: 900px) {
-    gap: 24px;
-
-    .zip__field {
-      --tile: clamp(68px, 6.8vw, 92px);
-    }
+  svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
   }
 }

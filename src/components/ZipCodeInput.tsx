@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import './ZipCodeInput.css';
 
 const LENGTH = 5;
@@ -8,43 +8,58 @@ interface ZipCodeInputProps {
   setZipCode: (zipCode: number) => void;
 }
 
-// A single transparent input covers five tiles that show its digits, so typing, pasting,
-// autofill and screen readers work as in any text field.
 export function ZipCodeInput({ zipCode, setZipCode }: ZipCodeInputProps) {
   // The app keeps the zip code as a number, which loses the leading zero of Alicante ("03001")
   const [text, setText] = useState(zipCode ? String(zipCode).padStart(LENGTH, '0') : '');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isFirstClick = useRef(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digits = e.target.value.replace(/\D/g, '').slice(0, LENGTH);
+  const update = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, LENGTH);
     setText(digits);
     setZipCode(digits.length === LENGTH ? Number(digits) : 0);
   };
 
-  const activeTile = Math.min(text.length, LENGTH - 1);
+  // Like a browser's address bar: the first click selects the whole zip code, so typing
+  // replaces it, and the next one places the cursor to correct a single digit.
+  const handlePointerDown = (e: React.PointerEvent<HTMLInputElement>) => {
+    isFirstClick.current = document.activeElement !== e.currentTarget;
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLInputElement>) => {
+    const { selectionStart, selectionEnd } = e.currentTarget;
+    if (isFirstClick.current && selectionStart === selectionEnd) e.currentTarget.select();
+    isFirstClick.current = false;
+  };
+
+  const handleClear = () => {
+    update('');
+    inputRef.current?.focus();
+  };
 
   return (
     <div className="zip">
       <label htmlFor="zip-code">Tu código postal</label>
       <div className="zip__field">
         <input
+          ref={inputRef}
           id="zip-code"
           type="text"
           inputMode="numeric"
           autoComplete="postal-code"
+          maxLength={LENGTH}
           value={text}
-          onChange={handleChange}
-          onFocus={(e) => e.target.select()}
+          onChange={(e) => update(e.target.value)}
+          onPointerDown={handlePointerDown}
+          onClick={handleClick}
         />
-        <div className="zip__tiles" aria-hidden="true">
-          {Array.from({ length: LENGTH }, (_, i) => (
-            <span
-              key={i}
-              className={i === activeTile ? 'zip__tile zip__tile--active' : 'zip__tile'}
-            >
-              {text[i] ?? ''}
-            </span>
-          ))}
-        </div>
+        {text && (
+          <button type="button" aria-label="Borrar código postal" onClick={handleClear}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
       </div>
     </div>
   );
