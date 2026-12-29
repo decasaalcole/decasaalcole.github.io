@@ -3,11 +3,15 @@
   width: 93%;
   border-radius: 12px;
   border-top: 5px solid var(--border-color);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: box-shadow 0.2s, transform 0.15s;
+  transition:
+    box-shadow 0.2s,
+    transform 0.15s;
 
   &:hover {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
@@ -34,9 +38,15 @@
     width: 50%;
   }
 
-  &[data-regimen="PUB"]  { border-top-color: var(--color-pub); }
-  &[data-regimen="CONC"] { border-top-color: var(--color-conc); }
-  &[data-regimen="PRIV"] { border-top-color: var(--color-priv); }
+  &[data-regimen='PUB'] {
+    border-top-color: var(--color-pub);
+  }
+  &[data-regimen='CONC'] {
+    border-top-color: var(--color-conc);
+  }
+  &[data-regimen='PRIV'] {
+    border-top-color: var(--color-priv);
+  }
 
   /* ── Header: badges + distance ── */
   .card-school-header {
@@ -58,7 +68,7 @@
       .num {
         font-size: 12px;
         font-weight: 700;
-        color: #FFFFFF;
+        color: #ffffff;
         padding: 2px 9px;
         border-radius: 10px;
         margin: 0;
@@ -82,7 +92,8 @@
         color: var(--dark-gray-color);
       }
 
-      .cra, .caes {
+      .cra,
+      .caes {
         font-size: 11px;
         font-weight: 700;
         color: var(--red-color);
@@ -186,7 +197,9 @@
       }
     }
 
-    .address, .phone, .schedule {
+    .address,
+    .phone,
+    .schedule {
       font-size: 13px;
     }
 
@@ -235,25 +248,46 @@
       padding: 14px 18px 0;
 
       .code-regimen {
-        .num  { font-size: 13px; }
-        .code { font-size: 13px; }
-        .regimen, .cra, .caes { font-size: 13px; }
+        .num {
+          font-size: 13px;
+        }
+        .code {
+          font-size: 13px;
+        }
+        .regimen,
+        .cra,
+        .caes {
+          font-size: 13px;
+        }
       }
 
-      .distance { font-size: 14px; }
+      .distance {
+        font-size: 14px;
+      }
     }
 
     .card-school-body {
       padding: 12px 18px 6px;
       gap: 9px;
 
-      .title { font-size: 18px; }
+      .title {
+        font-size: 18px;
+      }
 
-      .address, .phone, .schedule { font-size: 15px; }
+      .address,
+      .phone,
+      .schedule {
+        font-size: 15px;
+      }
 
-      .education { font-size: 14px; }
+      .education {
+        font-size: 14px;
+      }
 
-      div img { width: 16px; height: 16px; }
+      div img {
+        width: 16px;
+        height: 16px;
+      }
     }
 
     .card-school-footer {
@@ -262,37 +296,61 @@
   }
 
   /* ── Regimen badge tinting ── */
-  &[data-regimen="PUB"]  .regimen { background-color: #EFF6FF; color: var(--color-pub); }
-  &[data-regimen="CONC"] .regimen { background-color: #F5F3FF; color: var(--color-conc); }
-  &[data-regimen="PRIV"] .regimen { background-color: #FFFBEB; color: var(--color-priv); }
+  &[data-regimen='PUB'] .regimen {
+    background-color: #eff6ff;
+    color: var(--color-pub);
+  }
+  &[data-regimen='CONC'] .regimen {
+    background-color: #f5f3ff;
+    color: var(--color-conc);
+  }
+  &[data-regimen='PRIV'] .regimen {
+    background-color: #fffbeb;
+    color: var(--color-priv);
+  }
 
-  &[data-regimen="PUB"]  .num { background-color: var(--color-pub); }
-  &[data-regimen="CONC"] .num { background-color: var(--color-conc); }
-  &[data-regimen="PRIV"] .num { background-color: var(--color-priv); }
+  &[data-regimen='PUB'] .num {
+    background-color: var(--color-pub);
+  }
+  &[data-regimen='CONC'] .num {
+    background-color: var(--color-conc);
+  }
+  &[data-regimen='PRIV'] .num {
+    background-color: var(--color-priv);
+  }
 
   /* ── Icon colors by regimen — PUB: blue, CONC: purple, PRIV: amber ── */
-  &[data-regimen="PUB"] .card-school-body div img,
-  &[data-regimen="PUB"] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(44%) sepia(90%) saturate(700%) hue-rotate(201deg) brightness(104%) contrast(96%);
+  &[data-regimen='PUB'] .card-school-body div img,
+  &[data-regimen='PUB'] .distance .car img {
+    filter: brightness(0) saturate(100%) invert(44%) sepia(90%) saturate(700%) hue-rotate(201deg)
+      brightness(104%) contrast(96%);
   }
-  &[data-regimen="CONC"] .card-school-body div img,
-  &[data-regimen="CONC"] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(24%) sepia(99%) saturate(1000%) hue-rotate(261deg) brightness(91%) contrast(103%);
+  &[data-regimen='CONC'] .card-school-body div img,
+  &[data-regimen='CONC'] .distance .car img {
+    filter: brightness(0) saturate(100%) invert(24%) sepia(99%) saturate(1000%) hue-rotate(261deg)
+      brightness(91%) contrast(103%);
   }
-  &[data-regimen="PRIV"] .card-school-body div img,
-  &[data-regimen="PRIV"] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(66%) sepia(84%) saturate(700%) hue-rotate(1deg) brightness(104%) contrast(100%);
+  &[data-regimen='PRIV'] .card-school-body div img,
+  &[data-regimen='PRIV'] .distance .car img {
+    filter: brightness(0) saturate(100%) invert(66%) sepia(84%) saturate(700%) hue-rotate(1deg)
+      brightness(104%) contrast(100%);
   }
 
   /* ── Dark mode ── */
   @media (prefers-color-scheme: dark) {
-    background-color: #1E293B;
+    background-color: #1e293b;
     border-top: 5px solid #334155;
     box-shadow: none;
 
-    &[data-regimen="PUB"]  { border-top-color: var(--color-pub); }
-    &[data-regimen="CONC"] { border-top-color: var(--color-conc); }
-    &[data-regimen="PRIV"] { border-top-color: var(--color-priv); }
+    &[data-regimen='PUB'] {
+      border-top-color: var(--color-pub);
+    }
+    &[data-regimen='CONC'] {
+      border-top-color: var(--color-conc);
+    }
+    &[data-regimen='PRIV'] {
+      border-top-color: var(--color-priv);
+    }
 
     &:hover {
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
@@ -300,36 +358,65 @@
 
     .card-school-header {
       .code-regimen {
-        .num    { color: #FFFFFF; }
-        .code   { color: #64748B; }
-        .regimen { background-color: #0F172A; color: #94A3B8; }
-        .cra, .caes { color: #FCA5A5; }
+        .num {
+          color: #ffffff;
+        }
+        .code {
+          color: #64748b;
+        }
+        .regimen {
+          background-color: #0f172a;
+          color: #94a3b8;
+        }
+        .cra,
+        .caes {
+          color: #fca5a5;
+        }
       }
 
       .distance {
-        color: #64748B;
+        color: #64748b;
 
         .time {
-          color: #F1F5F9;
-          .units { color: #64748B; }
+          color: #f1f5f9;
+          .units {
+            color: #64748b;
+          }
         }
 
-        .km { color: #94A3B8; }
+        .km {
+          color: #94a3b8;
+        }
 
-        .car img { filter: none; }
+        .car img {
+          filter: none;
+        }
       }
     }
 
-    &[data-regimen="PUB"]  .regimen { background-color: #1E3A5F; color: #93C5FD; }
-    &[data-regimen="CONC"] .regimen { background-color: #2E1065; color: #C4B5FD; }
-    &[data-regimen="PRIV"] .regimen { background-color: #451A03; color: #FCD34D; }
+    &[data-regimen='PUB'] .regimen {
+      background-color: #1e3a5f;
+      color: #93c5fd;
+    }
+    &[data-regimen='CONC'] .regimen {
+      background-color: #2e1065;
+      color: #c4b5fd;
+    }
+    &[data-regimen='PRIV'] .regimen {
+      background-color: #451a03;
+      color: #fcd34d;
+    }
 
     .card-school-body {
-      .title { color: #F1F5F9; }
+      .title {
+        color: #f1f5f9;
+      }
 
       div {
-        color: #CBD5E1;
-        img { filter: none; }
+        color: #cbd5e1;
+        img {
+          filter: none;
+        }
       }
     }
 
@@ -337,17 +424,20 @@
       border-top-color: #334155;
     }
 
-    &[data-regimen="PUB"] .card-school-body div img,
-    &[data-regimen="PUB"] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(63%) sepia(70%) saturate(500%) hue-rotate(196deg) brightness(110%) contrast(95%);
+    &[data-regimen='PUB'] .card-school-body div img,
+    &[data-regimen='PUB'] .distance .car img {
+      filter: brightness(0) saturate(100%) invert(63%) sepia(70%) saturate(500%) hue-rotate(196deg)
+        brightness(110%) contrast(95%);
     }
-    &[data-regimen="CONC"] .card-school-body div img,
-    &[data-regimen="CONC"] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(58%) sepia(50%) saturate(800%) hue-rotate(240deg) brightness(115%) contrast(100%);
+    &[data-regimen='CONC'] .card-school-body div img,
+    &[data-regimen='CONC'] .distance .car img {
+      filter: brightness(0) saturate(100%) invert(58%) sepia(50%) saturate(800%) hue-rotate(240deg)
+        brightness(115%) contrast(100%);
     }
-    &[data-regimen="PRIV"] .card-school-body div img,
-    &[data-regimen="PRIV"] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(85%) sepia(50%) saturate(800%) hue-rotate(5deg) brightness(107%) contrast(97%);
+    &[data-regimen='PRIV'] .card-school-body div img,
+    &[data-regimen='PRIV'] .distance .car img {
+      filter: brightness(0) saturate(100%) invert(85%) sepia(50%) saturate(800%) hue-rotate(5deg)
+        brightness(107%) contrast(97%);
     }
   }
 }

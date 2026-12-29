@@ -17,7 +17,7 @@
 @media screen and (prefers-color-scheme: dark) {
   .maplibregl-popup-content,
   .maplibregl-popup-close-button {
-    color: #F1F5F9;
+    color: #f1f5f9;
 
     a {
       color: var(--accent-color);
@@ -25,17 +25,17 @@
   }
 
   .maplibregl-popup-content {
-    background-color: #1E293B;
+    background-color: #1e293b;
     border: 1px solid #334155;
-    color: #F1F5F9;
+    color: #f1f5f9;
   }
 
   .maplibregl-popup-tip {
-    border-top-color: #1E293B;
+    border-top-color: #1e293b;
   }
 
   .maplibregl-popup-content button {
-    background-color: #1E293B;
+    background-color: #1e293b;
     border-color: #334155;
     color: var(--accent-color);
   }
