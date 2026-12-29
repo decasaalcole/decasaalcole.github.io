@@ -47,7 +47,7 @@ const PROVINCES: Partial<Record<string, Province>> = {
   '03': Province.Alicante,
 };
 
-function prepareSchool(school: rawSchool): School {
+export function prepareSchool(school: rawSchool): School {
   const levels = school.niveles ?? [];
   const types = levels.map(({ nivel }) => EDUCATION_LEVELS[nivel]);
 
@@ -80,7 +80,7 @@ const MAP_ORDER = [
   SchoolRegimenType.Public,
 ];
 
-function toGeoJson(schools: School[]) {
+export function toGeoJson(schools: School[]) {
   return {
     type: 'FeatureCollection',
     features: schools
@@ -99,7 +99,7 @@ function toGeoJson(schools: School[]) {
   };
 }
 
-function createFiles(): Map<string, string> {
+export function createFiles(): Map<string, string> {
   const schools = (rawSchools as unknown as rawSchool[]).map(prepareSchool);
   const files = new Map([
     ['data/schools.json', JSON.stringify(schools)],
