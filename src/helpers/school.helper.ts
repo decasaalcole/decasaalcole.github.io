@@ -128,7 +128,8 @@ export function populateSchoolsByZipCodeWithTimeAndDist(
   const OFFSET_TIME = 5;
   return schools
     .map((school) => {
-      if (school.cp === cp.toString()) {
+      // compare as numbers: the zip code has lost its leading zero ("03001" is 3001)
+      if (Number(school.cp) === cp) {
         return { ...school, dist: 0, time: OFFSET_TIME };
       }
       const zc = times.find((time) => Number(time.zcTo) === Number(school.cp));
