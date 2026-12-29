@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
+import { schoolData } from './build/schoolData.ts';
 
 const csp = [
   "default-src 'none'",
@@ -8,7 +9,7 @@ const csp = [
   "font-src 'self' data:",
   "img-src 'self' data: blob:",
   "worker-src 'self' blob:",
-  'connect-src https://tiles.openfreemap.org',
+  "connect-src 'self' https://tiles.openfreemap.org",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');
@@ -29,5 +30,5 @@ const cspPlugin: Plugin = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), cspPlugin],
+  plugins: [react(), schoolData(), cspPlugin],
 });

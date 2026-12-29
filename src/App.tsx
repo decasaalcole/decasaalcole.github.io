@@ -1,37 +1,38 @@
 import { Header } from './components/Header.tsx';
 import { Finder } from './components/Finder.tsx';
-import { Results } from './components/Results.tsx';
-import { useEffect, useMemo, useState } from 'react';
+import { Hero } from './components/Hero.tsx';
+import { Results, ResultsHead } from './components/Results.tsx';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   SchoolRegimenType,
   SchoolEducationType,
-  School,
   SchoolDayType,
   SchoolCenterType,
   Province,
-  rawSchool,
   FilterType,
+  SchoolResult,
 } from './types/types.ts';
-import baseSchools from './assets/data/schools.json';
-import craSchools from './assets/data/schools_cra.json';
-import travelTimes from './assets/data/travel_times.json';
 import {
   filterSchools,
-  prepareSchools,
-  getZipCodeTimes,
   sortSchoolsByTime,
   populateSchoolsByZipCodeWithTimeAndDist,
   filterSchoolsByTimeOrDistance,
   getMaxDistance,
   getMaxTime,
 } from './helpers/school.helper.ts';
+import { hasTravelTimes } from './helpers/data.helper.ts';
+import { describeFilters } from './helpers/labels.helper.ts';
+import { useLanguage } from './i18n/language.ts';
+import { useSchoolData } from './hooks/useSchoolData.ts';
+import { LoadBoundary } from './components/LoadBoundary.tsx';
 import { Footer } from './components/Footer.tsx';
-import { Banner } from './components/Banner.tsx';
-import { Routes, Route, NavLink, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { About } from './components/About';
-import { Map } from './components/Map';
 
 import './App.css';
+
+// The map library is large, so it is downloaded only when the map is opened
+const Map = lazy(() => import('./components/Map').then((module) => ({ default: module.Map })));
 
 function makeToggleHandler<T>(setter: (updater: (prev: T[]) => T[]) => void, fallback: T[]) {
   return (value: T) =>
@@ -41,12 +42,16 @@ function makeToggleHandler<T>(setter: (updater: (prev: T[]) => T[]) => void, fal
     });
 }
 
-// Prepare schools data
-const rawSchools = prepareSchools(baseSchools as unknown as rawSchool[], craSchools as string[]);
-
 function App() {
-  // schools
-  const [schools, setSchools] = useState<School[]>([]);
+  const { t } = useLanguage();
+
+  const { pathname } = useLocation();
+
+  // last search done, which may be from a previous zip code
+  const [results, setResults] = useState<{ zipCode: number; schools: SchoolResult[] } | null>(null);
+
+  // filters panel, only collapsible on phones
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // filters
   const [zipCode, setZipCode] = useState(46113);
@@ -65,11 +70,20 @@ function App() {
   ]);
   const [filterType, setFilterType] = useState(FilterType.Distance);
 
+  const isValidZipCode = zipCode.toString().length > 3 && zipCode.toString().length < 6;
+  const isKnownZipCode = hasTravelTimes(zipCode);
+  const {
+    schools: allSchools,
+    loaded,
+    hasFailed,
+    retry,
+  } = useSchoolData(zipCode, pathname === '/' && isKnownZipCode);
+
   // prepare max time and max distance
   const { maxTime, maxDistance } = useMemo(() => {
-    const zipCodeTimes = getZipCodeTimes(travelTimes as Record<string, string[]>, zipCode);
-    return { maxTime: getMaxTime(zipCodeTimes), maxDistance: getMaxDistance(zipCodeTimes) };
-  }, [zipCode]);
+    const times = loaded?.times ?? null;
+    return { maxTime: getMaxTime(times), maxDistance: getMaxDistance(times) };
+  }, [loaded]);
 
   // prepare filter value: reset it to the max when the max or the filter type changes
   const filterMax = filterType === FilterType.Time ? maxTime : maxDistance;
@@ -81,26 +95,13 @@ function App() {
     setFilterValue(filterMax);
   }
 
-  // clear results as soon as the zip code becomes invalid
-  const isValidZipCode = zipCode.toString().length > 3 && zipCode.toString().length < 6;
-  if (!isValidZipCode && schools.length > 0) {
-    setSchools([]);
-  }
-
   // Filter schools with debounce of 500ms
   useEffect(() => {
-    if (!isValidZipCode) return;
+    if (!allSchools || loaded?.zipCode !== zipCode) return;
 
     const filterData = setTimeout(() => {
-      const zipCodeTimes = getZipCodeTimes(travelTimes as Record<string, string[]>, zipCode);
-
-      if (!zipCodeTimes) {
-        setSchools([]);
-        return;
-      }
-
       const filteredSchools = filterSchools(
-        rawSchools,
+        allSchools,
         regimenTypes,
         educationTypes,
         dayTypes,
@@ -110,7 +111,7 @@ function App() {
 
       const schoolsWithTimesAndDist = populateSchoolsByZipCodeWithTimeAndDist(
         filteredSchools,
-        zipCodeTimes,
+        loaded.times,
         zipCode,
       );
 
@@ -122,12 +123,13 @@ function App() {
 
       const sortedSchools = sortSchoolsByTime(filteredByTimeOrDist);
 
-      setSchools(sortedSchools);
+      setResults({ zipCode, schools: sortedSchools });
     }, 500);
 
     return () => clearTimeout(filterData);
   }, [
-    isValidZipCode,
+    allSchools,
+    loaded,
     regimenTypes,
     zipCode,
     educationTypes,
@@ -159,61 +161,101 @@ function App() {
   const handleFilterValueChange = (value: number | number[]) =>
     setFilterValue(Array.isArray(value) ? value[0] : value);
 
-  const { pathname } = useLocation();
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    document.getElementById('results-head')?.scrollIntoView();
+  };
+
+  // null while there is no complete zip code or the search is still pending
+  let schools: SchoolResult[] | null = null;
+  let emptyMessage = t.results.searching;
+  if (!isValidZipCode) {
+    emptyMessage = t.results.incompleteZipCode;
+  } else if (!isKnownZipCode) {
+    schools = [];
+    emptyMessage = t.results.unknownZipCode;
+  } else if (hasFailed) {
+    emptyMessage = t.load.failed;
+  } else if (results?.zipCode === zipCode) {
+    schools = results.schools;
+    emptyMessage = t.results.empty;
+  }
+
   const isMapRoute = pathname === '/mapa';
   const hideFooter = isMapRoute && window.innerWidth < 700;
 
   return (
-    <div className={isMapRoute ? 'app app--map-page' : 'app'}>
+    <div className="app">
       <Header />
-      {pathname === '/' && <Banner />}
-      <nav>
-        <NavLink to="/" end>
-          Inicio
-        </NavLink>
-        <NavLink to="/mapa">Mapa</NavLink>
-        <NavLink to="/acerca-de">Acerca de</NavLink>
-      </nav>
       <main className={isMapRoute ? 'page page--map' : 'page'}>
         <Routes>
           <Route
             path="/"
             element={
               <>
-                <Finder
-                  zipCode={zipCode}
-                  setZipCode={setZipCode}
-                  regimenTypes={regimenTypes}
-                  setRegimenTypes={handleRegimenTypeChange}
-                  educationTypes={educationTypes}
-                  setEducationTypes={handleEducationTypeChange}
-                  dayTypes={dayTypes}
-                  setDayTypes={handleDayTypesChange}
-                  provinces={provinces}
-                  setProvinces={handleProvinceChange}
-                  centerTypes={centerTypes}
-                  setCenterTypes={handleCenterTypeChange}
-                  filterType={filterType}
-                  setFilterType={setFilterType}
-                  filterValue={filterValue}
-                  setFilterValue={handleFilterValueChange}
-                  maxTime={maxTime}
-                  maxDistance={maxDistance}
-                />
-                <Results schools={schools} />
+                <Hero zipCode={zipCode} setZipCode={setZipCode} />
+                <div className="search">
+                  <ResultsHead
+                    schools={schools}
+                    filtersSummary={describeFilters(t, regimenTypes, educationTypes, provinces)}
+                    filtersOpen={filtersOpen}
+                    onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+                  />
+                  <Finder
+                    regimenTypes={regimenTypes}
+                    setRegimenTypes={handleRegimenTypeChange}
+                    educationTypes={educationTypes}
+                    setEducationTypes={handleEducationTypeChange}
+                    dayTypes={dayTypes}
+                    setDayTypes={handleDayTypesChange}
+                    provinces={provinces}
+                    setProvinces={handleProvinceChange}
+                    centerTypes={centerTypes}
+                    setCenterTypes={handleCenterTypeChange}
+                    filterType={filterType}
+                    setFilterType={setFilterType}
+                    filterValue={filterValue}
+                    setFilterValue={handleFilterValueChange}
+                    maxTime={maxTime}
+                    maxDistance={maxDistance}
+                    isOpen={filtersOpen}
+                    onClose={closeFilters}
+                  />
+                  <Results
+                    schools={schools}
+                    emptyMessage={emptyMessage}
+                    isLoading={isKnownZipCode && !hasFailed && !schools}
+                    onRetry={hasFailed ? retry : undefined}
+                  />
+                </div>
               </>
             }
           />
           <Route path="/acerca-de" element={<About />} />
-          <Route path="/mapa" element={<Map />} />
           <Route
-            path="*"
+            path="/mapa"
             element={
-              <h2 style={{ textAlign: 'center', marginBottom: '3em' }}>
-                404 - Página no encontrada
-              </h2>
+              <LoadBoundary
+                fallback={
+                  <div className="load-error" role="alert">
+                    <p>{t.load.failed}</p>
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      onClick={() => window.location.reload()}
+                    >
+                      {t.load.retry}
+                    </button>
+                  </div>
+                }
+              >
+                <Suspense>
+                  <Map />
+                </Suspense>
+              </LoadBoundary>
             }
           />
+          <Route path="*" element={<h1 className="not-found">{t.notFound}</h1>} />
         </Routes>
       </main>
       {!hideFooter && <Footer />}

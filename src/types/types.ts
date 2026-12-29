@@ -43,13 +43,6 @@ export enum Province {
   Alicante = 'Alacant',
 }
 
-export interface StepProps {
-  number: number;
-  title: string;
-  children: React.ReactNode;
-  counterIcon: string;
-}
-
 export type BtnValue =
   | SchoolRegimenType
   | SchoolEducationType
@@ -59,8 +52,6 @@ export type BtnValue =
   | FilterType;
 
 export interface FinderProps {
-  zipCode: number;
-  setZipCode: (zipCode: number) => void;
   regimenTypes: SchoolRegimenType[];
   setRegimenTypes: (value: SchoolRegimenType) => void;
   educationTypes: SchoolEducationType[];
@@ -77,6 +68,8 @@ export interface FinderProps {
   setFilterValue: (value: number | number[]) => void;
   maxTime: number;
   maxDistance: number;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export interface BtnProps<T extends BtnValue = BtnValue> {
@@ -84,20 +77,6 @@ export interface BtnProps<T extends BtnValue = BtnValue> {
   value: T;
   selected: boolean;
   setSelected: (value: T) => void;
-  filter?: boolean;
-  color?: string;
-}
-
-export interface CardBtnProps {
-  text: string;
-  action: () => void;
-}
-
-export interface PaginationProps {
-  page: number;
-  modifyPage: (page: number) => void;
-  disablePrev: boolean;
-  disableNext: boolean;
 }
 
 export interface RawTime {
@@ -160,20 +139,35 @@ export interface rawSchool {
   niveles: SchoolLevel[]; // niveles autorizados de la escuela
 }
 
-export interface School extends rawSchool {
-  dist: number;
-  time: number;
+// A school as the app downloads it, see build/schoolData.ts
+export interface School {
+  codigo: string;
+  denGenEs: string;
+  dir: string;
+  cp: string;
+  muni: string;
+  tel: string;
+  lat: string;
+  long: string;
+  horario: string[];
+  niveles: { nivel: string; uni_act: string }[]; // only the levels with units
+  reduNiveles: SchoolEducationType[];
+  reg: SchoolRegimenType;
+  prov: Province;
   cra: boolean;
   caes: boolean;
   jornadaContinua: boolean;
-  reduNiveles: string[];
-  num: number;
+}
+
+// A school of the results, with its distance from the zip code
+export interface SchoolResult extends School {
+  dist: number;
+  time: number;
 }
 
 export type SchoolProperties = {
   id: string;
-  cp: string;
-  reg: string;
+  reg: SchoolRegimenType;
   deno: string;
   muni: string;
   tel?: string;

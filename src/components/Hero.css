@@ -1,0 +1,32 @@
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px 40px;
+  padding: 26px var(--gutter) 30px;
+  overflow: hidden;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+
+  .hero__text {
+    flex: 1 1 280px;
+    max-width: 580px;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.125rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 12px 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 900px) {
+    padding-block: 52px 56px;
+  }
+}

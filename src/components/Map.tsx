@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import type { FeatureCollection, Point } from 'geojson';
 
 import { moreInfo } from '../helpers/school.helper';
-import { RawSchoolRegimenType, School, SchoolProperties } from '../types/types';
-import schools from '../assets/data/schools.json';
+import { MAP_DATA_URL } from '../helpers/data.helper';
+import { toOptions } from '../helpers/labels.helper';
+import type { Texts } from '../i18n/es';
+import { type Language, useLanguage } from '../i18n/language';
+import { SchoolProperties, SchoolRegimenType } from '../types/types';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './Map.css';
@@ -16,7 +18,11 @@ import './Map.css';
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 // Build the popup with DOM nodes so school data is always inserted as text, never as HTML
-function buildPopupContent(properties: SchoolProperties): HTMLElement {
+function buildPopupContent(
+  properties: SchoolProperties,
+  t: Texts,
+  language: Language,
+): HTMLElement {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -32,17 +38,17 @@ function buildPopupContent(properties: SchoolProperties): HTMLElement {
   const telLink = el('a', tel);
   telLink.href = `tel:${tel}`;
 
-  const moreInfoBtn = el('button', 'Más info');
+  const moreInfoBtn = el('button', t.map.moreInfo);
   moreInfoBtn.className = 'more-info';
   moreInfoBtn.addEventListener('click', () =>
-    window.open(moreInfo(properties.id), '_blank', 'noopener'),
+    window.open(moreInfo(properties.id, language), '_blank', 'noopener'),
   );
 
   const list = el('ul');
   list.append(
-    item('Municipio', properties.muni),
-    item('Regimen', properties.reg),
-    item('Telefono', telLink),
+    item(t.map.town, properties.muni),
+    item(t.map.regimen, t.regimen[properties.reg]),
+    item(t.map.phone, telLink),
   );
 
   const container = el('div');
@@ -50,47 +56,42 @@ function buildPopupContent(properties: SchoolProperties): HTMLElement {
   return container;
 }
 
+// Same colors as the school list and the legend, which come from index.css
+function regimenColors(): ExpressionSpecification {
+  const styles = getComputedStyle(document.documentElement);
+  const color = (name: string) => styles.getPropertyValue(name).trim();
+  return [
+    'match',
+    ['get', 'reg'],
+    SchoolRegimenType.PrivateConc,
+    color('--color-conc'),
+    SchoolRegimenType.Private,
+    color('--color-priv'),
+    color('--color-pub'),
+  ];
+}
+
 const lng = -0.3;
 const lat = 39.44;
 const zoom = 7;
 
 export function Map() {
+  const { language, t } = useLanguage();
   const mapContainer = useRef<HTMLDivElement>(null);
-  // Map style URL depends on the theme of the browser
-  // For example, if the browser is in dark mode, use the dark theme
-  // If the browser is in light mode, use the light theme
+  const popup = useRef<maplibregl.Popup>(null);
+  const [hasFailed, setHasFailed] = useState(false);
 
-  const mapColor = (theme: 'fiord' | 'positron'): ExpressionSpecification => {
-    const styles: Record<
-      'fiord' | 'positron',
-      [string, string, string, string, string, string, string]
-    > = {
-      fiord: [
-        RawSchoolRegimenType.Public,
-        '#ccebc5',
-        RawSchoolRegimenType.Private,
-        '#fbb4ae',
-        RawSchoolRegimenType.PrivateConc,
-        '#b3cde3',
-        '#FF0000',
-      ],
-      positron: [
-        RawSchoolRegimenType.Public,
-        '#66c2a5',
-        RawSchoolRegimenType.Private,
-        '#8da0cb',
-        RawSchoolRegimenType.PrivateConc,
-        '#fc8d62',
-        '#FF0000',
-      ],
-    };
-
-    return ['match', ['get', 'reg'], ...styles[theme]] as ExpressionSpecification;
-  };
+  // The map is created once, so its click handler reads the current language from here
+  const texts = useRef({ t, language });
+  useEffect(() => {
+    texts.current = { t, language };
+    popup.current?.remove();
+  }, [t, language]);
 
   useEffect(() => {
     if (!mapContainer.current) return; // wait until ref is set
 
+    // The map follows the light or dark theme of the browser
     const mapStyleTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'fiord'
       : 'positron';
@@ -110,62 +111,26 @@ export function Map() {
 
     // When ready, load the schools data
     map.on('load', () => {
-      const schoolsData: FeatureCollection<
-        Point,
-        {
-          id: string;
-          cp: string;
-          reg: string;
-          deno: string;
-          muni: string;
-          tel?: string;
-        }
-      > = {
-        type: 'FeatureCollection',
-        features: (schools as unknown as School[]).map((school) => ({
-          type: 'Feature',
-          properties: {
-            id: school.codigo,
-            cp: school.cp,
-            reg: school.reg,
-            deno: school.deno,
-            muni: school.muni,
-            tel: school.tel,
-          },
-          geometry: {
-            type: 'Point',
-            coordinates: [Number(school.long), Number(school.lat)],
-          },
-        })),
-      };
-
-      // Sort so public schools render last (on top)
-      const regimenOrder: Partial<Record<RawSchoolRegimenType, number>> = {
-        [RawSchoolRegimenType.Private]: 0,
-        [RawSchoolRegimenType.PrivateConc]: 1,
-        [RawSchoolRegimenType.Public]: 2,
-      };
-      schoolsData.features.sort(
-        (a, b) =>
-          (regimenOrder[a.properties.reg as RawSchoolRegimenType] ?? 3) -
-          (regimenOrder[b.properties.reg as RawSchoolRegimenType] ?? 3),
-      );
-
       map
         .addSource('schools', {
           type: 'geojson',
-          data: schoolsData,
+          data: MAP_DATA_URL,
         })
         .addLayer({
           id: 'schools',
           type: 'circle',
           source: 'schools',
           paint: {
-            'circle-opacity': 0.8,
-            'circle-color': mapColor(mapStyleTheme),
+            'circle-opacity': 0.85,
+            'circle-color': regimenColors(),
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3, 15, 10],
           },
         });
+    });
+
+    // Without the schools the map is empty, so say it
+    map.on('error', (e) => {
+      if ('sourceId' in e && e.sourceId === 'schools') setHasFailed(true);
     });
 
     // Change cursor to pointer when over a school
@@ -190,9 +155,10 @@ export function Map() {
         const properties = e.features[0].properties as SchoolProperties;
 
         // Create a popup
-        new maplibregl.Popup()
+        const { t, language } = texts.current;
+        popup.current = new maplibregl.Popup()
           .setLngLat(coordinates)
-          .setDOMContent(buildPopupContent(properties))
+          .setDOMContent(buildPopupContent(properties, t, language))
           .addTo(map);
       }
     });
@@ -202,7 +168,20 @@ export function Map() {
 
   return (
     <div className="map-wrap">
+      <h1 className="visually-hidden">{t.map.title}</h1>
       <div ref={mapContainer} className="map" />
+      <ul className="map-legend" aria-label={t.map.legend}>
+        {toOptions(t.regimen).map(({ value, label }) => (
+          <li key={value} data-regimen={value}>
+            {label}
+          </li>
+        ))}
+      </ul>
+      {hasFailed && (
+        <p className="map-error" role="alert">
+          {t.load.failed}
+        </p>
+      )}
     </div>
   );
 }

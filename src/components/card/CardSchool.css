@@ -1,443 +1,162 @@
 .card-school {
-  background-color: var(--white-color);
-  width: 93%;
-  border-radius: 12px;
-  border-top: 5px solid var(--border-color);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.07),
-    0 1px 2px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  transition:
-    box-shadow 0.2s,
-    transform 0.15s;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
 
-  &:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    transform: translateY(-1px);
-  }
-
-  /* sm — large phones */
-  @media screen and (min-width: 480px) {
-    width: 88%;
-  }
-
-  /* md — tablet */
-  @media screen and (min-width: 768px) {
-    width: 75%;
-  }
-
-  /* lg — small desktop */
-  @media screen and (min-width: 1024px) {
-    width: 62%;
-  }
-
-  /* xl — large desktop */
-  @media screen and (min-width: 1280px) {
-    width: 50%;
-  }
-
-  &[data-regimen='PUB'] {
-    border-top-color: var(--color-pub);
-  }
-  &[data-regimen='CONC'] {
-    border-top-color: var(--color-conc);
-  }
-  &[data-regimen='PRIV'] {
-    border-top-color: var(--color-priv);
-  }
-
-  /* ── Header: badges + distance ── */
-  .card-school-header {
+  .card-school__time {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 14px 0;
+    align-items: baseline;
     gap: 8px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
 
-    .code-regimen {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      min-width: 0;
-
-      .num {
-        font-size: 12px;
-        font-weight: 700;
-        color: #ffffff;
-        padding: 2px 9px;
-        border-radius: 10px;
-        margin: 0;
-        flex-shrink: 0;
-      }
-
-      .code {
-        font-size: 11px;
-        font-weight: 500;
-        color: var(--dark-gray-color);
-        margin: 0;
-      }
-
-      .regimen {
-        font-size: 11px;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 8px;
-        margin: 0;
-        background-color: var(--light-gray-color);
-        color: var(--dark-gray-color);
-      }
-
-      .cra,
-      .caes {
-        font-size: 11px;
-        font-weight: 700;
-        color: var(--red-color);
-        margin: 0;
-      }
-    }
-
-    /* Distance: plain text, no colored pill backgrounds */
-    .distance {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      font-size: 12px;
+    strong {
+      color: var(--time);
+      font-family: var(--font-heading);
+      font-size: 2.125rem;
       font-weight: 600;
-      color: var(--dark-gray-color);
-      flex-shrink: 0;
+      line-height: 1;
       white-space: nowrap;
 
-      .car {
-        img {
-          width: 14px;
-          height: 14px;
-          vertical-align: middle;
-          margin-right: 4px;
-          position: relative;
-          top: -1px;
-        }
-      }
-
-      .time {
-        display: flex;
-        align-items: baseline;
-        gap: 2px;
-        font-weight: 700;
-        color: var(--dark-blue-gray-color);
-        background: none;
-        padding: 0;
-        border-radius: 0;
-
-        .units {
-          font-size: 10px;
-          font-weight: 400;
-          color: var(--dark-gray-color);
-        }
-      }
-
-      .km {
-        display: flex;
-        align-items: baseline;
-        gap: 2px;
-        color: var(--dark-gray-color);
-        background: none;
-        padding: 0;
-        border-radius: 0;
-
-        &::before {
-          content: '·';
-          margin: 0 4px;
-          font-weight: 400;
-        }
-
-        .units {
-          font-size: 10px;
-        }
+      span {
+        font-size: 1.0625rem;
+        font-weight: 500;
       }
     }
   }
 
-  /* ── Body: school info ── */
-  .card-school-body {
-    padding: 10px 14px 4px;
+  .card-school__info {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-
-    .title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--dark-blue-gray-color);
-      margin: 0;
-      line-height: 1.35;
-    }
-
-    div {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      color: var(--dark-gray-color);
-      margin: 0;
-
-      p {
-        margin: 0;
-        line-height: 1.4;
-      }
-
-      img {
-        width: 14px;
-        height: 14px;
-        margin-top: 2px;
-        flex-shrink: 0;
-      }
-    }
-
-    .address,
-    .phone,
-    .schedule {
-      font-size: 13px;
-    }
-
-    .education {
-      font-size: 12px;
-
-      .education-levels {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-
-        p {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-        }
-
-        .units-badge {
-          font-size: 10px;
-          font-weight: 600;
-          color: var(--dark-gray-color);
-          background: var(--light-gray-color);
-          border-radius: 4px;
-          padding: 1px 5px;
-          flex-shrink: 0;
-        }
-      }
-    }
-  }
-
-  /* ── Footer: action buttons ── */
-  .card-school-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
     gap: 6px;
-    padding: 8px 14px 11px;
-    margin-top: 6px;
-    border-top: 1px solid var(--border-light-color);
-    box-sizing: border-box;
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
-  /* ── Larger fonts on desktop ── */
-  @media screen and (min-width: 1280px) {
-    .card-school-header {
-      padding: 14px 18px 0;
+  h3 {
+    font-size: 1.1875rem;
+  }
 
-      .code-regimen {
-        .num {
-          font-size: 13px;
-        }
-        .code {
-          font-size: 13px;
-        }
-        .regimen,
-        .cra,
-        .caes {
-          font-size: 13px;
-        }
-      }
+  p {
+    margin: 0;
+  }
 
-      .distance {
-        font-size: 14px;
-      }
+  .card-school__type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--muted);
+  }
+
+  .card-school__regimen {
+    --regimen: var(--color-pub);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 12px 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--regimen) 18%, transparent);
+    color: var(--ink);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--regimen);
     }
 
-    .card-school-body {
-      padding: 12px 18px 6px;
-      gap: 9px;
-
-      .title {
-        font-size: 18px;
-      }
-
-      .address,
-      .phone,
-      .schedule {
-        font-size: 15px;
-      }
-
-      .education {
-        font-size: 14px;
-      }
-
-      div img {
-        width: 16px;
-        height: 16px;
-      }
-    }
-
-    .card-school-footer {
-      padding: 10px 18px 13px;
-    }
-  }
-
-  /* ── Regimen badge tinting ── */
-  &[data-regimen='PUB'] .regimen {
-    background-color: #eff6ff;
-    color: var(--color-pub);
-  }
-  &[data-regimen='CONC'] .regimen {
-    background-color: #f5f3ff;
-    color: var(--color-conc);
-  }
-  &[data-regimen='PRIV'] .regimen {
-    background-color: #fffbeb;
-    color: var(--color-priv);
-  }
-
-  &[data-regimen='PUB'] .num {
-    background-color: var(--color-pub);
-  }
-  &[data-regimen='CONC'] .num {
-    background-color: var(--color-conc);
-  }
-  &[data-regimen='PRIV'] .num {
-    background-color: var(--color-priv);
-  }
-
-  /* ── Icon colors by regimen — PUB: blue, CONC: purple, PRIV: amber ── */
-  &[data-regimen='PUB'] .card-school-body div img,
-  &[data-regimen='PUB'] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(44%) sepia(90%) saturate(700%) hue-rotate(201deg)
-      brightness(104%) contrast(96%);
-  }
-  &[data-regimen='CONC'] .card-school-body div img,
-  &[data-regimen='CONC'] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(24%) sepia(99%) saturate(1000%) hue-rotate(261deg)
-      brightness(91%) contrast(103%);
-  }
-  &[data-regimen='PRIV'] .card-school-body div img,
-  &[data-regimen='PRIV'] .distance .car img {
-    filter: brightness(0) saturate(100%) invert(66%) sepia(84%) saturate(700%) hue-rotate(1deg)
-      brightness(104%) contrast(100%);
-  }
-
-  /* ── Dark mode ── */
-  @media (prefers-color-scheme: dark) {
-    background-color: #1e293b;
-    border-top: 5px solid #334155;
-    box-shadow: none;
-
-    &[data-regimen='PUB'] {
-      border-top-color: var(--color-pub);
-    }
     &[data-regimen='CONC'] {
-      border-top-color: var(--color-conc);
+      --regimen: var(--color-conc);
     }
     &[data-regimen='PRIV'] {
-      border-top-color: var(--color-priv);
+      --regimen: var(--color-priv);
     }
+  }
 
-    &:hover {
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
+  .card-school__detail {
+    color: var(--muted);
+  }
 
-    .card-school-header {
-      .code-regimen {
-        .num {
-          color: #ffffff;
-        }
-        .code {
-          color: #64748b;
-        }
-        .regimen {
-          background-color: #0f172a;
-          color: #94a3b8;
-        }
-        .cra,
-        .caes {
-          color: #fca5a5;
-        }
+  .card-school__info ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .card-school__info li {
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: var(--soft);
+    font-size: 0.875rem;
+  }
+
+  .card-school__units {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .card-school__actions {
+    display: flex;
+    gap: 8px;
+
+    a {
+      flex: 1 1 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        border-color: var(--muted);
+        background: var(--soft);
       }
-
-      .distance {
-        color: #64748b;
-
-        .time {
-          color: #f1f5f9;
-          .units {
-            color: #64748b;
-          }
-        }
-
-        .km {
-          color: #94a3b8;
-        }
-
-        .car img {
-          filter: none;
-        }
-      }
     }
+  }
 
-    &[data-regimen='PUB'] .regimen {
-      background-color: #1e3a5f;
-      color: #93c5fd;
-    }
-    &[data-regimen='CONC'] .regimen {
-      background-color: #2e1065;
-      color: #c4b5fd;
-    }
-    &[data-regimen='PRIV'] .regimen {
-      background-color: #451a03;
-      color: #fcd34d;
-    }
+  @media (min-width: 700px) {
+    flex-direction: row;
+    gap: 20px;
+    padding: 24px 0;
 
-    .card-school-body {
-      .title {
-        color: #f1f5f9;
-      }
+    .card-school__time {
+      flex: 0 0 116px;
+      flex-direction: column;
+      align-items: flex-start;
 
-      div {
-        color: #cbd5e1;
-        img {
-          filter: none;
-        }
+      strong {
+        font-size: 2.875rem;
       }
     }
 
-    .card-school-footer {
-      border-top-color: #334155;
+    .card-school__info {
+      flex: 1;
     }
 
-    &[data-regimen='PUB'] .card-school-body div img,
-    &[data-regimen='PUB'] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(63%) sepia(70%) saturate(500%) hue-rotate(196deg)
-        brightness(110%) contrast(95%);
+    h3 {
+      font-size: 1.3125rem;
     }
-    &[data-regimen='CONC'] .card-school-body div img,
-    &[data-regimen='CONC'] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(58%) sepia(50%) saturate(800%) hue-rotate(240deg)
-        brightness(115%) contrast(100%);
-    }
-    &[data-regimen='PRIV'] .card-school-body div img,
-    &[data-regimen='PRIV'] .distance .car img {
-      filter: brightness(0) saturate(100%) invert(85%) sepia(50%) saturate(800%) hue-rotate(5deg)
-        brightness(107%) contrast(97%);
+
+    .card-school__actions {
+      flex: 0 0 124px;
+      flex-direction: column;
+
+      a {
+        flex: 0 0 auto;
+      }
     }
   }
 }
