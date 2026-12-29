@@ -1,0 +1,12 @@
+packages:
+  - scripts
+
+# Always save exact versions
+savePrefix: ''
+
+# Only install versions published at least 14 days ago (in minutes)
+minimumReleaseAge: 20160
+
+# Dependency install scripts are blocked unless allowed here
+allowBuilds:
+  '@swc/core': false

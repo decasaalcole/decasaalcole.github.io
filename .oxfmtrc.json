@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "ignorePatterns": ["dist", "data", "src/assets/data", "pnpm-lock.yaml", "*.md"]
+}

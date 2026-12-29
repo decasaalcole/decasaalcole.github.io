@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const jsonminify = require("jsonminify");
 
 const PATH_TO_CSV: string = "/../../data/legacy/times.csv";
 const PATH_TO_JSON: string = "/../../public/times.json";

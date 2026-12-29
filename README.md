@@ -1,7 +1,7 @@
 # Run web app
 
 ```
-npm ci
-npm run dev
+pnpm install
+pnpm run dev
 
 ```

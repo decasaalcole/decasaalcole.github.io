@@ -4,18 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "prepareTimesFile": "npx ts-node ./src/prepareTimesFile.ts",
-    "prepareTimesFile2025": "npx ts-node ./src/prepareTimesFile2025.ts",
-    "prepareSchoolsFile": "npx ts-node ./src/prepareSchoolsFile.ts"
+    "prepareTimesFile": "ts-node ./src/prepareTimesFile.ts",
+    "prepareTimesFile2025": "ts-node ./src/prepareTimesFile2025.ts",
+    "prepareSchoolsFile": "ts-node ./src/prepareSchoolsFile.ts"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@types/node": "22.13.1",
+    "@types/node": "26.6.12",
     "ts-node": "10.9.2",
     "typescript": "6.0.3"
-  },
-  "dependencies": {
-    "jsonminify": "0.4.2"
   }
 }
