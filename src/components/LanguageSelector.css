@@ -29,20 +29,12 @@
     }
   }
 
-  /* On phones only the short name is visible; screen readers always get the full one */
-  @media (max-width: 899px) {
-    .language__name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-  }
-
-  @media (min-width: 900px) {
-    .language__short {
-      display: none;
-    }
+  /* Only the short name is visible; screen readers get the full one */
+  .language__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

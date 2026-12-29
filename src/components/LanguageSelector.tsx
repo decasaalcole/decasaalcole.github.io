@@ -10,14 +10,13 @@ export function LanguageSelector() {
         <button
           key={value}
           type="button"
+          title={name}
           lang={TEXTS[value].htmlLang}
           aria-pressed={value === language}
           onClick={() => setLanguage(value)}
         >
           <span className="language__name">{name}</span>
-          <span className="language__short" aria-hidden="true">
-            {short}
-          </span>
+          <span aria-hidden="true">{short}</span>
         </button>
       ))}
     </div>
