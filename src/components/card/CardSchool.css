@@ -45,15 +45,39 @@
     margin: 0;
   }
 
+  .card-school__type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--muted);
+  }
+
   .card-school__regimen {
-    color: var(--color-pub);
+    --regimen: var(--color-pub);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 12px 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--regimen) 18%, transparent);
+    color: var(--ink);
     font-weight: 600;
 
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--regimen);
+    }
+
     &[data-regimen='CONC'] {
-      color: var(--color-conc);
+      --regimen: var(--color-conc);
     }
     &[data-regimen='PRIV'] {
-      color: var(--color-priv);
+      --regimen: var(--color-priv);
     }
   }
 

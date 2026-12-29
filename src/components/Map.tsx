@@ -6,7 +6,7 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection, Point } from 'geojson';
 
 import { moreInfo } from '../helpers/school.helper';
-import { toReadableName } from '../helpers/labels.helper';
+import { REGIMEN_OPTIONS, toReadableName } from '../helpers/labels.helper';
 import { RawSchoolRegimenType, School, SchoolProperties } from '../types/types';
 import schools from '../assets/data/schools.json';
 
@@ -51,47 +51,32 @@ function buildPopupContent(properties: SchoolProperties): HTMLElement {
   return container;
 }
 
+// Same colors as the school list and the legend, which come from index.css
+function regimenColors(): ExpressionSpecification {
+  const styles = getComputedStyle(document.documentElement);
+  const color = (name: string) => styles.getPropertyValue(name).trim();
+  return [
+    'match',
+    ['get', 'reg'],
+    RawSchoolRegimenType.PrivateConc,
+    color('--color-conc'),
+    RawSchoolRegimenType.Private,
+    color('--color-priv'),
+    color('--color-pub'),
+  ];
+}
+
 const lng = -0.3;
 const lat = 39.44;
 const zoom = 7;
 
 export function Map() {
   const mapContainer = useRef<HTMLDivElement>(null);
-  // Map style URL depends on the theme of the browser
-  // For example, if the browser is in dark mode, use the dark theme
-  // If the browser is in light mode, use the light theme
-
-  const mapColor = (theme: 'fiord' | 'positron'): ExpressionSpecification => {
-    const styles: Record<
-      'fiord' | 'positron',
-      [string, string, string, string, string, string, string]
-    > = {
-      fiord: [
-        RawSchoolRegimenType.Public,
-        '#6cc5e0',
-        RawSchoolRegimenType.Private,
-        '#f5a55c',
-        RawSchoolRegimenType.PrivateConc,
-        '#d0a6ea',
-        '#FF0000',
-      ],
-      positron: [
-        RawSchoolRegimenType.Public,
-        '#0b6e8f',
-        RawSchoolRegimenType.Private,
-        '#a34a00',
-        RawSchoolRegimenType.PrivateConc,
-        '#7a3e9d',
-        '#FF0000',
-      ],
-    };
-
-    return ['match', ['get', 'reg'], ...styles[theme]] as ExpressionSpecification;
-  };
 
   useEffect(() => {
     if (!mapContainer.current) return; // wait until ref is set
 
+    // The map follows the light or dark theme of the browser
     const mapStyleTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
       ? 'fiord'
       : 'positron';
@@ -162,8 +147,8 @@ export function Map() {
           type: 'circle',
           source: 'schools',
           paint: {
-            'circle-opacity': 0.8,
-            'circle-color': mapColor(mapStyleTheme),
+            'circle-opacity': 0.85,
+            'circle-color': regimenColors(),
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3, 15, 10],
           },
         });
@@ -205,6 +190,13 @@ export function Map() {
     <div className="map-wrap">
       <h1 className="visually-hidden">Mapa de centros</h1>
       <div ref={mapContainer} className="map" />
+      <ul className="map-legend" aria-label="Colores según la titularidad">
+        {REGIMEN_OPTIONS.map(({ value, label }) => (
+          <li key={value} data-regimen={value}>
+            {label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

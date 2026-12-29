@@ -25,10 +25,12 @@ export function CardSchool({ school }: { school: School }) {
 
       <div className="card-school__info">
         <h3>{toReadableName(school.denGenEs)}</h3>
-        <p className="card-school__regimen" data-regimen={school.reg}>
-          {regimenLabel(school.reg)}
-          {school.cra && ' · Rural agrupado (CRA)'}
-          {school.caes && ' · Singular (CAES)'}
+        <p className="card-school__type">
+          <span className="card-school__regimen" data-regimen={school.reg}>
+            {regimenLabel(school.reg)}
+          </span>
+          {school.cra && <span>Rural agrupado (CRA)</span>}
+          {school.caes && <span>Singular (CAES)</span>}
         </p>
         <p>{schoolAddress(school)}</p>
         <p className="card-school__detail">{schoolSchedule(school)}</p>

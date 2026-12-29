@@ -24,10 +24,10 @@
 
   --time: var(--ink);
 
-  /* ── Ownership regime (the map uses the same values, see Map.tsx) ── */
-  --color-pub: #0b6e8f;
-  --color-conc: #7a3e9d;
-  --color-priv: #a34a00;
+  /* ── Ownership regime (school list, map and its legend) ── */
+  --color-pub: #0a74c9;
+  --color-conc: #f03a3a;
+  --color-priv: #2b3641;
 
   /* ── Layout and type ── */
   --gutter: clamp(16px, 5vw, 72px);
@@ -64,9 +64,9 @@
 
     --time: var(--sky);
 
-    --color-pub: #6cc5e0;
-    --color-conc: #d0a6ea;
-    --color-priv: #f5a55c;
+    --color-pub: #5cbcff;
+    --color-conc: #ff8a7a;
+    --color-priv: #f3f5f7;
   }
 }
 
