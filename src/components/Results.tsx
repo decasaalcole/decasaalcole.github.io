@@ -1,17 +1,17 @@
 import { Fragment, useState } from 'react';
 import { useLanguage } from '../i18n/language';
-import { School } from '../types/types';
+import { SchoolResult } from '../types/types';
 import noResults from '../assets/icons/no_results.svg';
 import { Banner } from './Banner';
 import { CardSchool } from './card/CardSchool';
 import './Results.css';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 // On phones the banner goes inside the list, after this many schools
 const BANNER_AFTER = 2;
 
 interface ResultsHeadProps {
-  schools: School[] | null;
+  schools: SchoolResult[] | null;
   filtersSummary: string;
   filtersOpen: boolean;
   onToggleFilters: () => void;
@@ -50,11 +50,13 @@ export function ResultsHead({
 }
 
 interface ResultsProps {
-  schools: School[] | null;
+  schools: SchoolResult[] | null;
   emptyMessage: string;
+  isLoading: boolean;
+  onRetry?: () => void; // only when the data could not be loaded
 }
 
-export function Results({ schools, emptyMessage }: ResultsProps) {
+export function Results({ schools, emptyMessage, isLoading, onRetry }: ResultsProps) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -67,9 +69,14 @@ export function Results({ schools, emptyMessage }: ResultsProps) {
 
   if (!schools?.length) {
     return (
-      <div className="results results--empty">
+      <div className={`results results--empty${isLoading ? ' results--loading' : ''}`}>
         <img src={noResults} alt="" width="52" height="52" />
-        <p>{emptyMessage}</p>
+        <p role={onRetry && 'alert'}>{emptyMessage}</p>
+        {onRetry && (
+          <button type="button" className="primary-btn" onClick={onRetry}>
+            {t.load.retry}
+          </button>
+        )}
       </div>
     );
   }

@@ -84,6 +84,11 @@ export const es = {
     empty: 'No hay centros con estos filtros. Prueba a ampliar la distancia o los niveles.',
   },
 
+  load: {
+    failed: 'No hemos podido cargar los datos. Comprueba tu conexión a internet.',
+    retry: 'Reintentar',
+  },
+
   school: {
     sameZipCode: 'En tu código postal',
     cra: 'Rural agrupado (CRA)',

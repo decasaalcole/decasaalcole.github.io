@@ -43,3 +43,7 @@
     }
   }
 }
+
+.load-error {
+  padding: 48px var(--gutter);
+}

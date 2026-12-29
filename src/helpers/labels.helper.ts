@@ -1,11 +1,5 @@
 import type { Texts } from '../i18n/es';
-import {
-  Province,
-  RawSchoolRegimenType,
-  School,
-  SchoolEducationType,
-  SchoolRegimenType,
-} from '../types/types';
+import { Province, School, SchoolEducationType, SchoolRegimenType } from '../types/types.ts';
 
 export interface Option<T> {
   value: T;
@@ -20,16 +14,6 @@ const labelsOf = <T extends string>(labels: Record<T, string>, selected: T[]) =>
     .filter(({ value }) => selected.includes(value))
     .map(({ label }) => label)
     .join(', ');
-
-const RAW_REGIMENS: Record<string, SchoolRegimenType> = {
-  [RawSchoolRegimenType.Public]: SchoolRegimenType.Public,
-  [RawSchoolRegimenType.PrivateConc]: SchoolRegimenType.PrivateConc,
-  [RawSchoolRegimenType.Private]: SchoolRegimenType.Private,
-};
-
-// Same labels as the list, from the value of the registry
-export const rawRegimenLabel = (t: Texts, regimen: string) =>
-  t.regimen[RAW_REGIMENS[regimen]] ?? regimen;
 
 export function levelLabel(t: Texts, level: string): string {
   return t.levels[level] ?? level.charAt(0) + level.slice(1).toLocaleLowerCase('es');

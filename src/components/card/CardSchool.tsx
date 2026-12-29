@@ -6,13 +6,12 @@ import {
   toReadableName,
 } from '../../helpers/labels.helper';
 import { useLanguage } from '../../i18n/language';
-import { School, SchoolRegimenType } from '../../types/types';
+import { SchoolResult } from '../../types/types';
 import './CardSchool.css';
 
-export function CardSchool({ school }: { school: School }) {
+export function CardSchool({ school }: { school: SchoolResult }) {
   const { language, t } = useLanguage();
   const tel = school.tel?.trim();
-  const levels = school.niveles?.filter(({ uni_act }) => uni_act && uni_act !== '0') ?? [];
 
   return (
     <li className="card-school">
@@ -28,7 +27,7 @@ export function CardSchool({ school }: { school: School }) {
         <h3>{toReadableName(school.denGenEs)}</h3>
         <p className="card-school__type">
           <span className="card-school__regimen" data-regimen={school.reg}>
-            {t.regimen[school.reg as SchoolRegimenType]}
+            {t.regimen[school.reg]}
           </span>
           {school.cra && <span>{t.school.cra}</span>}
           {school.caes && <span>{t.school.caes}</span>}
@@ -39,9 +38,9 @@ export function CardSchool({ school }: { school: School }) {
           {t.school.code} {school.codigo}
           {tel && ` · ${t.school.phone} ${tel}`}
         </p>
-        {levels.length > 0 && (
+        {school.niveles.length > 0 && (
           <ul aria-label={t.school.levels}>
-            {levels.map(({ nivel, uni_act }) => (
+            {school.niveles.map(({ nivel, uni_act }) => (
               <li key={nivel}>
                 {levelLabel(t, nivel)}{' '}
                 <abbr title={`${uni_act} ${t.school.units}`} className="card-school__units">

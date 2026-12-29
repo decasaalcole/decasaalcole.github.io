@@ -83,6 +83,11 @@ export const va: Texts = {
     empty: 'No hi ha centres amb estos filtres. Prova a ampliar la distància o els nivells.',
   },
 
+  load: {
+    failed: 'No hem pogut carregar les dades. Comprova la connexió a internet.',
+    retry: 'Tornar a provar',
+  },
+
   school: {
     sameZipCode: 'En el teu codi postal',
     cra: 'Rural agrupat (CRA)',

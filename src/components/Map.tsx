@@ -1,16 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import type { FeatureCollection, Point } from 'geojson';
 
 import { moreInfo } from '../helpers/school.helper';
-import { rawRegimenLabel, toOptions, toReadableName } from '../helpers/labels.helper';
+import { MAP_DATA_URL } from '../helpers/data.helper';
+import { toOptions } from '../helpers/labels.helper';
 import type { Texts } from '../i18n/es';
 import { type Language, useLanguage } from '../i18n/language';
-import { RawSchoolRegimenType, School, SchoolProperties } from '../types/types';
-import schools from '../assets/data/schools.json';
+import { SchoolProperties, SchoolRegimenType } from '../types/types';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './Map.css';
@@ -48,7 +47,7 @@ function buildPopupContent(
   const list = el('ul');
   list.append(
     item(t.map.town, properties.muni),
-    item(t.map.regimen, rawRegimenLabel(t, properties.reg)),
+    item(t.map.regimen, t.regimen[properties.reg]),
     item(t.map.phone, telLink),
   );
 
@@ -64,9 +63,9 @@ function regimenColors(): ExpressionSpecification {
   return [
     'match',
     ['get', 'reg'],
-    RawSchoolRegimenType.PrivateConc,
+    SchoolRegimenType.PrivateConc,
     color('--color-conc'),
-    RawSchoolRegimenType.Private,
+    SchoolRegimenType.Private,
     color('--color-priv'),
     color('--color-pub'),
   ];
@@ -80,6 +79,7 @@ export function Map() {
   const { language, t } = useLanguage();
   const mapContainer = useRef<HTMLDivElement>(null);
   const popup = useRef<maplibregl.Popup>(null);
+  const [hasFailed, setHasFailed] = useState(false);
 
   // The map is created once, so its click handler reads the current language from here
   const texts = useRef({ t, language });
@@ -111,51 +111,10 @@ export function Map() {
 
     // When ready, load the schools data
     map.on('load', () => {
-      const schoolsData: FeatureCollection<
-        Point,
-        {
-          id: string;
-          cp: string;
-          reg: string;
-          deno: string;
-          muni: string;
-          tel?: string;
-        }
-      > = {
-        type: 'FeatureCollection',
-        features: (schools as unknown as School[]).map((school) => ({
-          type: 'Feature',
-          properties: {
-            id: school.codigo,
-            cp: school.cp,
-            reg: school.reg,
-            deno: toReadableName(school.denGenEs),
-            muni: toReadableName(school.muni),
-            tel: school.tel,
-          },
-          geometry: {
-            type: 'Point',
-            coordinates: [Number(school.long), Number(school.lat)],
-          },
-        })),
-      };
-
-      // Sort so public schools render last (on top)
-      const regimenOrder: Partial<Record<RawSchoolRegimenType, number>> = {
-        [RawSchoolRegimenType.Private]: 0,
-        [RawSchoolRegimenType.PrivateConc]: 1,
-        [RawSchoolRegimenType.Public]: 2,
-      };
-      schoolsData.features.sort(
-        (a, b) =>
-          (regimenOrder[a.properties.reg as RawSchoolRegimenType] ?? 3) -
-          (regimenOrder[b.properties.reg as RawSchoolRegimenType] ?? 3),
-      );
-
       map
         .addSource('schools', {
           type: 'geojson',
-          data: schoolsData,
+          data: MAP_DATA_URL,
         })
         .addLayer({
           id: 'schools',
@@ -167,6 +126,11 @@ export function Map() {
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3, 15, 10],
           },
         });
+    });
+
+    // Without the schools the map is empty, so say it
+    map.on('error', (e) => {
+      if ('sourceId' in e && e.sourceId === 'schools') setHasFailed(true);
     });
 
     // Change cursor to pointer when over a school
@@ -213,6 +177,11 @@ export function Map() {
           </li>
         ))}
       </ul>
+      {hasFailed && (
+        <p className="map-error" role="alert">
+          {t.load.failed}
+        </p>
+      )}
     </div>
   );
 }

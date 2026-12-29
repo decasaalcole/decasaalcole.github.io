@@ -45,11 +45,21 @@ The production build includes a Content Security Policy, defined in `vite.config
 
 ## Architecture
 
-All application state lives in `App.tsx`. It loads school data at startup, then reactively filters/sorts schools as the user changes filters (with a 500ms debounce on the zip code input).
+All application state lives in `App.tsx`. It downloads the data it needs with `useSchoolData()`, then reactively filters/sorts schools as the user changes filters (with a 500ms debounce on the zip code input).
 
 ### Data pipeline
 
-The app reads only the JSON files in `src/assets/data/`. Source files are kept in `data/<year>/`; `src/assets/data/schools.json` holds the same data as `data/2026/schools.json`.
+The data files to edit are the JSON files in `src/assets/data/`. The browser never downloads them whole: the Vite plugin `build/schoolData.ts` turns them into light files, at build time and in the dev server:
+
+| Generated file | Content | Downloaded |
+|----------------|---------|------------|
+| `data/schools.json` | `School[]`, only with the fields the search page uses | With the search page |
+| `data/times/<cp>.json` | Travel times from one zip code | When that zip code is entered |
+| `data/map.json` | GeoJSON points of the map | When the map is opened |
+
+`__ZIP_CODES__` is a build constant with the zip codes that have travel times. To show a new registry field, add it to `School` and to `prepareSchool()` in the plugin. Do not import `schools.json` or `travel_times.json` from `src/`: that would put them back in the bundle.
+
+Source files are kept in `data/<year>/`; `src/assets/data/schools.json` holds the same data as `data/2026/schools.json`.
 
 `scripts/src/` contains one-off scripts. **None of them writes directly to the files the app uses**:
 
@@ -61,21 +71,20 @@ The app reads only the JSON files in `src/assets/data/`. Source files are kept i
 
 Run them from `scripts/` with `pnpm run <scriptName>` (uses `ts-node`). Do not leave their output in `public/`: everything there is published. No script in the repo generates the 2026 `schools.json`, `schools_cra.json` or the metadata files.
 
-### Key data files (bundled as JSON imports)
+### Key data files
 
 - `src/assets/data/schools.json` — raw school records (`rawSchool[]`)
 - `src/assets/data/schools_cra.json` — array of school codes that are CRA centers
-- `src/assets/data/travel_times.json` — map from postal code to a list of `"zcTo,dist,time"` strings (compact to reduce bundle size). Keys have no leading zero (`3001`, not `03001`)
+- `src/assets/data/travel_times.json` — map from postal code to a list of `"zcTo,dist,time"` strings. Keys have no leading zero (`3001`, not `03001`)
 - `src/assets/data/*.metadata.json` — totals and dates shown in the About page
 
 ### Data flow in `App.tsx`
 
-1. `prepareSchools(baseSchools, craSchools)` — enriches `rawSchool[]` into `School[]` (normalizes regimen codes, computes province from postal code prefix, flags CRA/CAES/jornada-continua, reduces education levels to short codes)
-2. On zip code change, `getZipCodeTimes()` looks up the travel times from that postal code
-3. `filterSchools()` applies the active filter set (province, regimen, education type, day type, center type)
-4. `populateSchoolsByZipCodeWithTimeAndDist()` joins filtered schools with travel data; adds a 5-minute offset (`OFFSET_TIME`) to all travel times
-5. `filterSchoolsByTimeOrDistance()` applies the slider value
-6. `sortSchoolsByTime()` sorts and assigns sequential `num` fields
+1. `useSchoolData()` downloads the schools (once) and the travel times of the current zip code, and reports failed downloads so that the page offers to retry
+2. `filterSchools()` applies the active filter set (province, regimen, education type, day type, center type)
+3. `populateSchoolsByZipCodeWithTimeAndDist()` joins filtered schools with travel data; adds a 5-minute offset (`OFFSET_TIME`) to all travel times
+4. `filterSchoolsByTimeOrDistance()` applies the slider value
+5. `sortSchoolsByTime()` sorts the result
 
 ### Routes
 
@@ -89,11 +98,11 @@ Uses `HashRouter`, so URLs look like `/#/mapa` and GitHub Pages needs no rewrite
 
 ### Map
 
-`Map.tsx` renders all schools as a MapLibre GL layer using `schools.json` directly (no filter applied). Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
+`Map.tsx` renders all schools as a MapLibre GL layer using `data/map.json` (no filter applied). It is loaded with `lazy()` because MapLibre is large: do not import it from other components. Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
 
 ### Styling
 
-Plain CSS with nesting, one file per component. Colors, fonts and the page gutter are custom properties in `src/index.css`, with the dark theme overriding them under `prefers-color-scheme`; components should use those variables, not literal colors. The map cannot read them, so `Map.tsx` repeats the regimen colors. Slate and red come from the logo. Layout switches from one to two columns at 900px; below that, the filters are collapsed behind a button.
+Plain CSS with nesting, one file per component. Colors, fonts and the page gutter are custom properties in `src/index.css`, with the dark theme overriding them under `prefers-color-scheme`; components should use those variables, not literal colors. `Map.tsx` reads the regimen colors from there with `getComputedStyle`. Slate and red come from the logo. Layout switches from one to two columns at 900px; below that, the filters are collapsed behind a button.
 
 `src/helpers/labels.helper.ts` holds the filter labels and turns the registry's capitalized names, addresses and schedules into readable text.
 
@@ -107,4 +116,4 @@ The first visit uses the browser language (`ca` means Valencià) and falls back 
 
 ### Types
 
-All shared types are in `src/types/types.ts`. The `School` interface extends `rawSchool` with computed fields (`dist`, `time`, `cra`, `caes`, `jornadaContinua`, `reduNiveles`, `num`). Enum values use short codes (e.g. `SchoolRegimenType.Public = 'PUB'`) which differ from the raw CSV values in `RawSchoolRegimenType`.
+All shared types are in `src/types/types.ts`. `rawSchool` is a record of the registry, `School` is what the plugin generates from it, and `SchoolResult` adds `dist` and `time` from the chosen zip code. Enum values use short codes (e.g. `SchoolRegimenType.Public = 'PUB'`) which differ from the raw CSV values in `RawSchoolRegimenType`.

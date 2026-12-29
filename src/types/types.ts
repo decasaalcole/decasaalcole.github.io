@@ -139,20 +139,35 @@ export interface rawSchool {
   niveles: SchoolLevel[]; // niveles autorizados de la escuela
 }
 
-export interface School extends rawSchool {
-  dist: number;
-  time: number;
+// A school as the app downloads it, see build/schoolData.ts
+export interface School {
+  codigo: string;
+  denGenEs: string;
+  dir: string;
+  cp: string;
+  muni: string;
+  tel: string;
+  lat: string;
+  long: string;
+  horario: string[];
+  niveles: { nivel: string; uni_act: string }[]; // only the levels with units
+  reduNiveles: SchoolEducationType[];
+  reg: SchoolRegimenType;
+  prov: Province;
   cra: boolean;
   caes: boolean;
   jornadaContinua: boolean;
-  reduNiveles: string[];
-  num: number;
+}
+
+// A school of the results, with its distance from the zip code
+export interface SchoolResult extends School {
+  dist: number;
+  time: number;
 }
 
 export type SchoolProperties = {
   id: string;
-  cp: string;
-  reg: string;
+  reg: SchoolRegimenType;
   deno: string;
   muni: string;
   tel?: string;
