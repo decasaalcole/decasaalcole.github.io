@@ -1,5 +1,5 @@
 # Netlify only serves the pull request previews.
 # The public site is deployed to GitHub Pages by .github/workflows/static.yml
 [build]
-  command = "pnpm run build"
-  publish = "dist"
+command = "pnpm run build"
+publish = "dist"
