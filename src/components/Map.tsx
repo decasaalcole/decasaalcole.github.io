@@ -127,6 +127,13 @@ const byRegimen = <T extends string | number>(
 
 const DEFAULT_POSITION = { zoom: 7, lat: 39.44, lng: -0.3 };
 
+// The Valencian Community
+const REGION = new maplibregl.LngLatBounds([-1.6, 37.7], [0.75, 40.9]);
+// Much wider than the region: with less room, the map of a wide screen could not zoom out
+// enough to show it whole
+const MAX_BOUNDS: maplibregl.LngLatBoundsLike = [-7.5, 36.3, 7, 42.3];
+const MIN_ZOOM = 6;
+
 // Below this zoom the schools of a city are too close, so they are plain dots
 const ICONS_ZOOM = 14;
 const LABELS_ZOOM = 15;
@@ -227,9 +234,14 @@ function addSchoolLayers(map: maplibregl.Map) {
     });
 }
 
+type LocationProblem = keyof Texts['map']['locationProblem'];
+
 // The control of MapLibre only shows that it is waiting when it follows the user, and a
 // position can take several seconds, so this adds the same style to its button
-function addLocationControl(map: maplibregl.Map, onChange: (hasFailed: boolean) => void) {
+function addLocationControl(
+  map: maplibregl.Map,
+  onChange: (problem: LocationProblem | null) => void,
+) {
   const control = new maplibregl.GeolocateControl({
     positionOptions: {
       // The position of the network is enough for this zoom, and much faster than the GPS
@@ -249,20 +261,25 @@ function addLocationControl(map: maplibregl.Map, onChange: (hasFailed: boolean) 
     button?.setAttribute('aria-busy', String(isWaiting));
   };
   const selector = '.maplibregl-ctrl-geolocate';
-  const finish = (hasFailed: boolean) => {
+  const finish = (problem: LocationProblem | null) => {
     setWaiting(map.getContainer().querySelector(selector), false);
-    onChange(hasFailed);
+    onChange(problem);
   };
 
   // The button is created later, so this listens on the map
   map.getContainer().addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest(selector) : null;
     if (!button) return;
-    onChange(false);
+    onChange(null);
     setWaiting(button, true);
   });
-  control.on('geolocate', () => finish(false));
-  control.on('error', () => finish(true));
+  control.on('geolocate', ({ coords }) =>
+    finish(REGION.contains([coords.longitude, coords.latitude]) ? null : 'outside'),
+  );
+  control.on('outofmaxbounds', () => finish('outside'));
+  control.on('error', ({ code }) =>
+    finish(code === GeolocationPositionError.PERMISSION_DENIED ? 'denied' : 'unavailable'),
+  );
 }
 
 // Without the router, so that moving the map does not render the page again
@@ -276,7 +293,7 @@ export function Map() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const popup = useRef<maplibregl.Popup>(null);
   const [hasFailed, setHasFailed] = useState(false);
-  const [locationFailed, setLocationFailed] = useState(false);
+  const [locationProblem, setLocationProblem] = useState<LocationProblem | null>(null);
   // null until the data loads
   const [schools, setSchools] = useState<SchoolProperties[] | null>(null);
   const [isWide] = useState(() => window.innerWidth >= 700);
@@ -322,10 +339,12 @@ export function Map() {
       center: [position.lng, position.lat],
       zoom: position.zoom,
       locale: texts.current.t.map.controls,
+      maxBounds: MAX_BOUNDS,
+      minZoom: MIN_ZOOM,
     });
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
-    addLocationControl(map, setLocationFailed);
+    addLocationControl(map, setLocationProblem);
 
     mapRef.current = map;
 
@@ -474,10 +493,10 @@ export function Map() {
           </button>
         )}
       </div>
-      {locationFailed && (
+      {locationProblem && (
         <div className="map-error" role="alert">
-          <p>{t.map.locationFailed}</p>
-          <button type="button" className="primary-btn" onClick={() => setLocationFailed(false)}>
+          <p>{t.map.locationProblem[locationProblem]}</p>
+          <button type="button" className="primary-btn" onClick={() => setLocationProblem(null)}>
             {t.map.close}
           </button>
         </div>

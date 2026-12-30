@@ -141,8 +141,14 @@ export const es = {
   map: {
     title: 'Mapa de centros',
     openHint: 'Pulsa para ver detalles',
-    locationFailed:
-      'No hemos podido obtener tu ubicación. Comprueba que el navegador tiene permiso para usarla.',
+    locationProblem: {
+      denied:
+        'El navegador no tiene permiso para usar tu ubicación. Dáselo y vuelve a cargar la página.',
+      unavailable:
+        'El navegador no ha podido encontrar tu ubicación. Inténtalo de nuevo en unos minutos.',
+      outside:
+        'Parece que estás fuera de la Comunitat Valenciana. El mapa solo tiene centros de esta comunidad.',
+    },
     close: 'Cerrar',
     // Buttons of MapLibre, with its own keys
     controls: {

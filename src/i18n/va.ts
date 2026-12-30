@@ -190,8 +190,14 @@ export const va: Texts = {
   map: {
     title: 'Mapa de centres',
     openHint: 'Prem per a veure detalls',
-    locationFailed:
-      'No hem pogut obtindre la teua ubicació. Comprova que el navegador té permís per a usar-la.',
+    locationProblem: {
+      denied:
+        "El navegador no té permís per a usar la teua ubicació. Dona-li'l i torna a carregar la pàgina.",
+      unavailable:
+        "El navegador no ha pogut trobar la teua ubicació. Torna-ho a provar d'ací a uns minuts.",
+      outside:
+        "Sembla que estàs fora de la Comunitat Valenciana. El mapa només té centres d'esta comunitat.",
+    },
     close: 'Tanca',
     // Buttons of MapLibre, with its own keys
     controls: {
