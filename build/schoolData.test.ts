@@ -9,6 +9,7 @@ import {
   SchoolRegimenType,
   rawSchool,
 } from '../src/types/types.ts';
+import rawSchools from '../src/assets/data/schools.json' with { type: 'json' };
 import { createFiles, prepareSchool, schoolKinds, toGeoJson } from './schoolData.ts';
 
 const createRawSchool = (changes: Partial<rawSchool>) =>
@@ -64,7 +65,6 @@ describe('prepareSchool', () => {
 
   it('accepts schools without the optional lists', () => {
     expect(prepareSchool(createRawSchool({}))).toMatchObject({
-      horario: [],
       niveles: [],
       reduNiveles: [],
       caes: false,
@@ -92,6 +92,14 @@ it('takes the kinds of school from its levels', () => {
   expect(kindsOf()).toEqual([Other]);
 });
 
+it('uses the split day as the schedule of the schools without one', () => {
+  const scheduleOf = (changes: Partial<rawSchool>) =>
+    prepareSchool(createRawSchool(changes)).horario;
+  expect(scheduleOf({})).toEqual(['Jornada lectiva de mañana y tarde']);
+  expect(scheduleOf({ horario: ['Solo tardes'] })).toEqual(['Solo tardes']);
+  expect(scheduleOf({ info: ['Jornada escolar modificada'] })).toEqual([]);
+});
+
 it('draws the public schools last, on top of the others', () => {
   const school = (reg: SchoolRegimenType) => ({
     ...prepareSchool(createRawSchool({})),
@@ -111,9 +119,6 @@ it('draws the public schools last, on top of the others', () => {
 });
 
 // Checks on the real data, to notice a wrong update of src/assets/data
-// IES Alcalans (Montserrat): the registry data has 0,0. Remove it from here when it is corrected
-const WITHOUT_COORDINATES = ['46023924'];
-
 describe('generated files', () => {
   const files = createFiles();
   const schools: School[] = JSON.parse(files.get('data/schools.json')!);
@@ -124,6 +129,12 @@ describe('generated files', () => {
     expect(JSON.parse(files.get('data/map.json')!).features).toHaveLength(schools.length);
   });
 
+  it('has only known ownership labels, as the others would be shown as public', () => {
+    const known: string[] = Object.values(RawSchoolRegimenType);
+    const labels = [...new Set(rawSchools.map(({ reg }) => reg))];
+    expect(labels.filter((label) => !known.includes(label))).toEqual([]);
+  });
+
   it('has complete zip codes and coordinates inside the region', () => {
     const wrong = schools.filter(
       ({ cp, lat, long }) =>
@@ -131,7 +142,7 @@ describe('generated files', () => {
         !(Number(lat) > 37.8 && Number(lat) < 40.8) ||
         !(Number(long) > -1.6 && Number(long) < 0.6),
     );
-    expect(wrong.map(({ codigo }) => codigo)).toEqual(WITHOUT_COORDINATES);
+    expect(wrong.map(({ codigo }) => codigo)).toEqual([]);
   });
 
   it('names the travel times files without the leading zero', () => {

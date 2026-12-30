@@ -60,7 +60,7 @@ The data files to edit are the JSON files in `src/assets/data/`. The browser nev
 | `data/times/<cp>.json` | Travel times from one zip code | When that zip code is entered |
 | `data/map.json` | GeoJSON points of the map | When the map is opened |
 
-`__ZIP_CODES__` is a build constant with the zip codes that have travel times. To show a new registry field, add it to `School` and to `prepareSchool()` in the plugin. Do not import `schools.json` or `travel_times.json` from `src/`: that would put them back in the bundle.
+`__ZIP_CODES__` is a build constant with the zip codes that have travel times. The registry has no schedule for most schools: `prepareSchool()` gives them the split day text by default, which is not confirmed for each school. To show a new registry field, add it to `School` and to `prepareSchool()` in the plugin. Do not import `schools.json` or `travel_times.json` from `src/`: that would put them back in the bundle.
 
 Source files are kept in `data/<year>/`; `src/assets/data/schools.json` holds the same data as `data/2026/schools.json`.
 

@@ -48,9 +48,19 @@ const PROVINCES: Partial<Record<string, Province>> = {
   '03': Province.Alicante,
 };
 
+// The registry has no schedule for most of the schools. This is the text the previous
+// website of the registry showed for them, so it is not confirmed for each school
+const DEFAULT_SCHEDULE = 'Jornada lectiva de mañana y tarde';
+
+function prepareSchedule(school: rawSchool, jornadaContinua: boolean): string[] {
+  const schedule = school.horario?.filter((text) => !text.includes('JORNADA')) ?? [];
+  return schedule.length > 0 || jornadaContinua ? schedule : [DEFAULT_SCHEDULE];
+}
+
 export function prepareSchool(school: rawSchool): School {
   const levels = school.niveles ?? [];
   const types = levels.map(({ nivel }) => EDUCATION_LEVELS[nivel]);
+  const jornadaContinua = school.info?.includes('Jornada escolar modificada') ?? false;
 
   return {
     codigo: school.codigo,
@@ -61,7 +71,7 @@ export function prepareSchool(school: rawSchool): School {
     tel: school.tel,
     lat: school.lat,
     long: school.long,
-    horario: school.horario?.filter((text) => !text.includes('JORNADA')) ?? [],
+    horario: prepareSchedule(school, jornadaContinua),
     niveles: levels
       .filter(({ uni_act }) => uni_act && uni_act !== '0')
       .map(({ nivel, uni_act }) => ({ nivel, uni_act: uni_act! })),
@@ -70,7 +80,7 @@ export function prepareSchool(school: rawSchool): School {
     prov: PROVINCES[school.cp.slice(0, 2)] ?? Province.Valencia,
     cra: (craSchools as string[]).includes(school.codigo),
     caes: school.info?.some((info) => info.includes('Centro Singular')) ?? false,
-    jornadaContinua: school.info?.includes('Jornada escolar modificada') ?? false,
+    jornadaContinua,
   };
 }
 
