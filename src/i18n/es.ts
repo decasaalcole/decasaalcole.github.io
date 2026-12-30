@@ -4,6 +4,7 @@ import {
   SchoolDayType,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
 } from '../types/types';
 
@@ -98,6 +99,7 @@ export const es = {
     levels: 'Niveles',
     units: 'unidades',
     call: 'Llamar',
+    map: 'Ver en el mapa',
     directions: 'Cómo ir',
     record: 'Ver ficha',
     continuousDay: 'Jornada continua, de 9 a 14 h. Actividades hasta las 17 h.',
@@ -123,11 +125,50 @@ export const es = {
     Carretera: 'Ctra.',
   } as Record<string, string>,
 
+  // Icons and filters of the map
+  kinds: {
+    [SchoolKind.Nursery]: 'Infantil 0-3',
+    [SchoolKind.Preschool]: 'Infantil 3-6',
+    [SchoolKind.Primary]: 'Primaria',
+    [SchoolKind.Secondary]: 'Secundaria',
+    [SchoolKind.Vocational]: 'Formación profesional',
+    [SchoolKind.Special]: 'Educación especial',
+    [SchoolKind.Adults]: 'Educación de adultos',
+    [SchoolKind.Arts]: 'Música, danza y artes',
+    [SchoolKind.Other]: 'Idiomas, deportes y otros',
+  },
+
   map: {
     title: 'Mapa de centros',
+    share: 'Compartir este mapa',
+    shareResult: {
+      copied: 'Enlace copiado',
+      failed: 'No se ha podido copiar el enlace. Copia la dirección del navegador.',
+    },
+    openHint: 'Pulsa para ver detalles',
+    locationProblem: {
+      denied:
+        'El navegador no tiene permiso para usar tu ubicación. Dáselo y vuelve a cargar la página.',
+      unavailable:
+        'El navegador no ha podido encontrar tu ubicación. Inténtalo de nuevo en unos minutos.',
+      outside:
+        'Parece que estás fuera de la Comunitat Valenciana. El mapa solo tiene centros de esta comunidad.',
+    },
+    close: 'Cerrar',
+    // Buttons of MapLibre, with its own keys
+    controls: {
+      'NavigationControl.ZoomIn': 'Acercar',
+      'NavigationControl.ZoomOut': 'Alejar',
+      'GeolocateControl.FindMyLocation': 'Mostrar mi ubicación',
+      'GeolocateControl.LocationNotAvailable': 'No se puede obtener tu ubicación',
+      'Popup.Close': 'Cerrar',
+      'AttributionControl.ToggleAttribution': 'Mostrar u ocultar los créditos',
+      'Map.Title': 'Mapa',
+    },
+    filter: 'Filtrar',
     legend: 'Colores según la titularidad',
-    town: 'Municipio',
-    regimen: 'Titularidad',
+    kinds: 'Niveles',
+    showAll: 'Ver todos',
     phone: 'Teléfono',
     moreInfo: 'Más info',
   },
@@ -148,7 +189,7 @@ export const es = {
       'Datos de las escuelas extraídos de la [Guía de Centros Docentes](https://ceice.gva.es/es/web/centros-docentes/guia-de-centros-docentes) de la Conselleria de Educación, Cultura, Universidades y Empleo de la Generalitat Valenciana',
       'Códigos postales derivados del juego de datos de direcciones postales del proyecto [Cartociudad](https://www.cartociudad.es/web/portal), disponibles en el [Centro de descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/cartociudad)',
       'Tiempos de viaje calculados utilizando el motor de rutas [OSRM](https://github.com/Project-OSRM/osrm-backend) a partir de la red de carreteras extraída de [OpenStreetMap](https://osm.org) publicado por [Geofabrik](https://download.geofabrik.de/europe/spain/valencia.html)',
-      'Mapa renderizado con [MapLibre GL JS](https://maplibre.org) usando teselas de [maps.black](https://maps.black) basadas en datos de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (licencia [ODbL](https://opendatacommons.org/licenses/odbl/))',
+      'Mapa renderizado con [MapLibre GL JS](https://maplibre.org) usando teselas de [OpenFreeMap](https://openfreemap.org) basadas en datos de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (licencia [ODbL](https://opendatacommons.org/licenses/odbl/))',
     ],
     contact: 'Contacto',
     contactText:

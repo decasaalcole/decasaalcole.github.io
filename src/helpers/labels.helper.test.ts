@@ -7,8 +7,15 @@ import {
   levelLabel,
   schoolAddress,
   schoolSchedule,
+  toMapLabel,
   toReadableName,
 } from './labels.helper';
+
+it('removes the generic part of the nursery schools from the map labels', () => {
+  expect(toMapLabel('CENTRE PRIV. ED. INF. 1er CICLE LA MAR SALADA')).toBe('La Mar Salada');
+  expect(toMapLabel('CENTRO PRIV. ED. INFANTIL PEQUEMOCIONES')).toBe('Pequemociones');
+  expect(toMapLabel('CEIP LA RAMBLA')).toBe(toReadableName('CEIP LA RAMBLA'));
+});
 
 describe('toReadableName', () => {
   it.each([

@@ -21,6 +21,19 @@ export enum SchoolEducationType {
   Adultos = 'ADU',
 }
 
+// What a school teaches, for the icons and the filters of the map
+export enum SchoolKind {
+  Nursery = 'EI1', // 0 to 3 years
+  Preschool = 'EI2', // 3 to 6 years
+  Primary = 'PRI',
+  Secondary = 'SEC',
+  Vocational = 'FP',
+  Special = 'ESP',
+  Adults = 'ADU',
+  Arts = 'ART',
+  Other = 'OTHER',
+}
+
 export enum FilterType {
   Distance = 'dist',
   Time = 'time',
@@ -168,7 +181,9 @@ export interface SchoolResult extends School {
 export type SchoolProperties = {
   id: string;
   reg: SchoolRegimenType;
+  kinds: string; // SchoolKind codes joined by "-", as the map cannot filter by lists
   deno: string;
+  label: string; // short name
   muni: string;
   tel?: string;
 };

@@ -5,11 +5,12 @@ import {
   School,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
   rawSchool,
 } from '../src/types/types.ts';
 import rawSchools from '../src/assets/data/schools.json' with { type: 'json' };
-import { createFiles, prepareSchool, toGeoJson } from './schoolData.ts';
+import { createFiles, prepareSchool, schoolKinds, toGeoJson } from './schoolData.ts';
 
 const createRawSchool = (changes: Partial<rawSchool>) =>
   ({
@@ -72,6 +73,25 @@ describe('prepareSchool', () => {
   });
 });
 
+it('takes the kinds of school from its levels', () => {
+  const kindsOf = (...levels: string[]) =>
+    schoolKinds(createRawSchool({ niveles: levels.map((nivel) => ({ nivel })) }));
+  const { EI1, EI2, EP, ESP, ESO, BACH, CICLOS, ADU } = SchoolEducationLevel;
+  const { Nursery, Preschool, Primary, Secondary, Vocational, Special, Adults, Arts, Other } =
+    SchoolKind;
+
+  expect(kindsOf(EI1)).toEqual([Nursery]);
+  expect(kindsOf(CICLOS, BACH, EP, EI2, ESO)).toEqual([Preschool, Primary, Secondary, Vocational]);
+  expect(kindsOf(EI2, EI1, EP, ESP)).toEqual([Nursery, Preschool, Primary]);
+  expect(kindsOf(ESO, ADU)).toEqual([Secondary]);
+  expect(kindsOf(ESP)).toEqual([Special]);
+  expect(kindsOf(ADU)).toEqual([Adults]);
+  expect(kindsOf('ENSEÑANZAS PROFESIONALES DE MÚSICA')).toEqual([Arts]);
+  expect(kindsOf('CICLOS FORMATIVOS DE ARTES PLÁSTICAS Y DISEÑO')).toEqual([Arts]);
+  expect(kindsOf('IDIOMAS')).toEqual([Other]);
+  expect(kindsOf()).toEqual([Other]);
+});
+
 it('uses the split day as the schedule of the schools without one', () => {
   const scheduleOf = (changes: Partial<rawSchool>) =>
     prepareSchool(createRawSchool(changes)).horario;
@@ -81,7 +101,11 @@ it('uses the split day as the schedule of the schools without one', () => {
 });
 
 it('draws the public schools last, on top of the others', () => {
-  const school = (reg: SchoolRegimenType) => ({ ...prepareSchool(createRawSchool({})), reg });
+  const school = (reg: SchoolRegimenType) => ({
+    ...prepareSchool(createRawSchool({})),
+    kinds: [SchoolKind.Primary],
+    reg,
+  });
   const { features } = toGeoJson([
     school(SchoolRegimenType.Public),
     school(SchoolRegimenType.PrivateConc),

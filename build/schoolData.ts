@@ -2,13 +2,14 @@ import type { Plugin } from 'vite';
 import craSchools from '../src/assets/data/schools_cra.json' with { type: 'json' };
 import rawSchools from '../src/assets/data/schools.json' with { type: 'json' };
 import travelTimes from '../src/assets/data/travel_times.json' with { type: 'json' };
-import { toReadableName } from '../src/helpers/labels.helper.ts';
+import { toMapLabel, toReadableName } from '../src/helpers/labels.helper.ts';
 import {
   Province,
   RawSchoolRegimenType,
   School,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
   rawSchool,
 } from '../src/types/types.ts';
@@ -83,6 +84,27 @@ export function prepareSchool(school: rawSchool): School {
   };
 }
 
+// The other kinds are only for the schools without any of these
+const MAIN_KINDS: [SchoolKind, RegExp][] = [
+  [SchoolKind.Nursery, /^EDUCACIÓN INFANTIL PRIMER CICLO/],
+  [SchoolKind.Preschool, /^EDUCACIÓN INFANTIL SEGUNDO CICLO/],
+  [SchoolKind.Primary, /^EDUCACIÓN PRIMARIA/],
+  [SchoolKind.Secondary, /SECUNDARIA OBLIGATORIA|^BACHILLERATO/],
+  [SchoolKind.Vocational, /^CICLOS FORMATIVOS$|FORMACIÓN PROFESIONAL|^MÓDULOS|CUALIFICACIÓN/],
+];
+
+export function schoolKinds(school: rawSchool): SchoolKind[] {
+  const levels = (school.niveles ?? []).map(({ nivel }) => nivel);
+  const has = (pattern: RegExp) => levels.some((level) => pattern.test(level));
+
+  const kinds = MAIN_KINDS.filter(([, pattern]) => has(pattern)).map(([kind]) => kind);
+  if (kinds.length > 0) return kinds;
+  if (has(/^EDUCACIÓN ESPECIAL/)) return [SchoolKind.Special];
+  if (has(/MÚSICA|DANZA|ESCÉNICAS|PLÁSTICAS|DISEÑO|DRAMÁTICO|ARTÍSTICAS/)) return [SchoolKind.Arts];
+  if (has(/ADULTOS/)) return [SchoolKind.Adults];
+  return [SchoolKind.Other];
+}
+
 // Public schools go last so the map draws them on top
 const MAP_ORDER = [
   SchoolRegimenType.Private,
@@ -90,7 +112,7 @@ const MAP_ORDER = [
   SchoolRegimenType.Public,
 ];
 
-export function toGeoJson(schools: School[]) {
+export function toGeoJson(schools: (School & { kinds: SchoolKind[] })[]) {
   return {
     type: 'FeatureCollection',
     features: schools
@@ -100,7 +122,9 @@ export function toGeoJson(schools: School[]) {
         properties: {
           id: school.codigo,
           reg: school.reg,
+          kinds: school.kinds.join('-'),
           deno: toReadableName(school.denGenEs),
+          label: toMapLabel(school.denGenEs),
           muni: toReadableName(school.muni),
           tel: school.tel,
         },
@@ -110,10 +134,12 @@ export function toGeoJson(schools: School[]) {
 }
 
 export function createFiles(): Map<string, string> {
-  const schools = (rawSchools as unknown as rawSchool[]).map(prepareSchool);
+  const source = rawSchools as unknown as rawSchool[];
+  const schools = source.map(prepareSchool);
+  const mapSchools = schools.map((school, i) => ({ ...school, kinds: schoolKinds(source[i]) }));
   const files = new Map([
     ['data/schools.json', JSON.stringify(schools)],
-    ['data/map.json', JSON.stringify(toGeoJson(schools))],
+    ['data/map.json', JSON.stringify(toGeoJson(mapSchools))],
   ]);
   for (const [zipCode, times] of Object.entries(travelTimes)) {
     files.set(`data/times/${zipCode}.json`, JSON.stringify(times));

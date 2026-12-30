@@ -1,4 +1,6 @@
-import { moreInfo } from '../../helpers/school.helper';
+import { Link } from 'react-router-dom';
+import { schoolMapRoute } from '../../helpers/map.helper';
+import { directionsUrl, moreInfo } from '../../helpers/school.helper';
 import {
   levelLabel,
   schoolAddress,
@@ -12,6 +14,7 @@ import './CardSchool.css';
 export function CardSchool({ school }: { school: SchoolResult }) {
   const { language, t } = useLanguage();
   const tel = school.tel?.trim();
+  const mapRoute = schoolMapRoute(school);
 
   return (
     <li className="card-school">
@@ -54,16 +57,13 @@ export function CardSchool({ school }: { school: SchoolResult }) {
 
       <div className="card-school__actions">
         {tel && <a href={`tel:${tel}`}>{t.school.call}</a>}
-        <a
-          href={`https://www.google.com/maps/dir/?api=1&destination=${school.lat},${school.long}`}
-          target="_blank"
-          rel="noopener"
-        >
+        <a href={directionsUrl(school.lat, school.long)} target="_blank" rel="noopener">
           {t.school.directions}
         </a>
         <a href={moreInfo(school.codigo, language)} target="_blank" rel="noopener">
           {t.school.record}
         </a>
+        {mapRoute && <Link to={mapRoute}>{t.school.map}</Link>}
       </div>
     </li>
   );

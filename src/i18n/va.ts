@@ -4,6 +4,7 @@ import {
   SchoolDayType,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
 } from '../types/types';
 import type { Texts } from './es';
@@ -97,6 +98,7 @@ export const va: Texts = {
     levels: 'Nivells',
     units: 'unitats',
     call: 'Telefonar',
+    map: 'Veure al mapa',
     directions: 'Com anar-hi',
     record: 'Veure fitxa',
     continuousDay: 'Jornada contínua, de 9 a 14 h. Activitats fins a les 17 h.',
@@ -172,11 +174,50 @@ export const va: Texts = {
     Alameda: 'Albereda',
   },
 
+  // Icons and filters of the map
+  kinds: {
+    [SchoolKind.Nursery]: 'Infantil 0-3',
+    [SchoolKind.Preschool]: 'Infantil 3-6',
+    [SchoolKind.Primary]: 'Primària',
+    [SchoolKind.Secondary]: 'Secundària',
+    [SchoolKind.Vocational]: 'Formació professional',
+    [SchoolKind.Special]: 'Educació especial',
+    [SchoolKind.Adults]: 'Educació de persones adultes',
+    [SchoolKind.Arts]: 'Música, dansa i arts',
+    [SchoolKind.Other]: 'Idiomes, esports i altres',
+  },
+
   map: {
     title: 'Mapa de centres',
+    share: 'Comparteix este mapa',
+    shareResult: {
+      copied: 'Enllaç copiat',
+      failed: "No s'ha pogut copiar l'enllaç. Copia l'adreça del navegador.",
+    },
+    openHint: 'Prem per a veure detalls',
+    locationProblem: {
+      denied:
+        "El navegador no té permís per a usar la teua ubicació. Dona-li'l i torna a carregar la pàgina.",
+      unavailable:
+        "El navegador no ha pogut trobar la teua ubicació. Torna-ho a provar d'ací a uns minuts.",
+      outside:
+        "Sembla que estàs fora de la Comunitat Valenciana. El mapa només té centres d'esta comunitat.",
+    },
+    close: 'Tanca',
+    // Buttons of MapLibre, with its own keys
+    controls: {
+      'NavigationControl.ZoomIn': 'Apropa',
+      'NavigationControl.ZoomOut': 'Allunya',
+      'GeolocateControl.FindMyLocation': 'Mostra la meua ubicació',
+      'GeolocateControl.LocationNotAvailable': 'No es pot obtindre la teua ubicació',
+      'Popup.Close': 'Tanca',
+      'AttributionControl.ToggleAttribution': 'Mostra o amaga els crèdits',
+      'Map.Title': 'Mapa',
+    },
+    filter: 'Filtra',
     legend: 'Colors segons la titularitat',
-    town: 'Municipi',
-    regimen: 'Titularitat',
+    kinds: 'Nivells',
+    showAll: 'Mostra-ho tot',
     phone: 'Telèfon',
     moreInfo: 'Més info',
   },
@@ -197,7 +238,7 @@ export const va: Texts = {
       "Dades de les escoles extretes de la [Guia de Centres Docents](https://ceice.gva.es/va/web/centros-docentes/guia-de-centros-docentes) de la Conselleria d'Educació, Cultura, Universitats i Ocupació de la Generalitat Valenciana",
       "Codis postals derivats del conjunt de dades d'adreces postals del projecte [Cartociudad](https://www.cartociudad.es/web/portal), disponibles en el [Centre de descàrregues del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/cartociudad)",
       "Temps de viatge calculats amb el motor de rutes [OSRM](https://github.com/Project-OSRM/osrm-backend) a partir de la xarxa de carreteres extreta d'[OpenStreetMap](https://osm.org) publicada per [Geofabrik](https://download.geofabrik.de/europe/spain/valencia.html)",
-      'Mapa renderitzat amb [MapLibre GL JS](https://maplibre.org) usant tessel·les de [maps.black](https://maps.black) basades en dades de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (llicència [ODbL](https://opendatacommons.org/licenses/odbl/))',
+      'Mapa renderitzat amb [MapLibre GL JS](https://maplibre.org) usant tessel·les de [OpenFreeMap](https://openfreemap.org) basades en dades de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (llicència [ODbL](https://opendatacommons.org/licenses/odbl/))',
     ],
     contact: 'Contacte',
     contactText:

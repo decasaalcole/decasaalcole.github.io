@@ -96,12 +96,12 @@ Uses `HashRouter`, so URLs look like `/#/mapa` and GitHub Pages needs no rewrite
 | Path | Component |
 |------|-----------|
 | `/` | Hero (zip code) + Finder (filters) + Results |
-| `/mapa` | Map (MapLibre GL, OpenFreeMap tiles) |
+| `/mapa` | Map (MapLibre GL, OpenFreeMap tiles). `/#/mapa?pos=<zoom>/<lat>/<lng>&reg=PUB&nivel=EI1,PRI` opens it at a position, with filters; `&centro=<code>` also opens that school |
 | `/acerca-de` | About |
 
 ### Map
 
-`Map.tsx` renders all schools as a MapLibre GL layer using `data/map.json` (no filter applied). It is loaded with `lazy()` because MapLibre is large: do not import it from other components. Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
+`Map.tsx` renders all schools as MapLibre GL layers using `data/map.json`. Schools are dots up to `ICONS_ZOOM`, then pills with the regimen color and a drawing for each `SchoolKind` they teach (one for both stages of Infantil), with names from `LABELS_ZOOM`. The kinds come from the levels, in `schoolKinds()` of the plugin, and reach the map as a text (`EI1-EI2-PRI`). The pills are drawn on a canvas from the paths in `mapIcons.ts`, which the legend also uses. The legend filters the map by regimen and kind, and starts closed on phones; these filters are not the ones of the search page. It is loaded with `lazy()` because MapLibre is large: do not import it from other components. Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. The position and the filters are written in the address by `map.helper.ts`; do not use the `hash` option of MapLibre, which breaks the routes of `HashRouter`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
 
 ### Styling
 
