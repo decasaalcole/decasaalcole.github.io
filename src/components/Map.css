@@ -357,6 +357,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    font-size: 0.8125rem; /* the 3 actions fit in one row on phones */
+    white-space: nowrap;
     margin-top: 10px;
   }
 
@@ -370,7 +372,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    padding: 0 12px;
+    padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--surface);
