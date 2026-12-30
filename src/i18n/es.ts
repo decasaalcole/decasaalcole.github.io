@@ -4,6 +4,7 @@ import {
   SchoolDayType,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
 } from '../types/types';
 
@@ -123,11 +124,23 @@ export const es = {
     Carretera: 'Ctra.',
   } as Record<string, string>,
 
+  // Icons of the map
+  kinds: {
+    [SchoolKind.Nursery]: 'Escuela infantil',
+    [SchoolKind.Primary]: 'Infantil y primaria',
+    [SchoolKind.Secondary]: 'Secundaria',
+    [SchoolKind.PrimaryAndSecondary]: 'Primaria y secundaria',
+    [SchoolKind.Vocational]: 'Formación profesional',
+    [SchoolKind.Special]: 'Educación especial',
+    [SchoolKind.Adults]: 'Educación de adultos',
+    [SchoolKind.Arts]: 'Música, danza y artes',
+    [SchoolKind.Other]: 'Idiomas, deportes y otros',
+  },
+
   map: {
     title: 'Mapa de centros',
     legend: 'Colores según la titularidad',
-    town: 'Municipio',
-    regimen: 'Titularidad',
+    kinds: 'Tipos de centro',
     phone: 'Teléfono',
     moreInfo: 'Más info',
   },
@@ -148,7 +161,7 @@ export const es = {
       'Datos de las escuelas extraídos de la [Guía de Centros Docentes](https://ceice.gva.es/es/web/centros-docentes/guia-de-centros-docentes) de la Conselleria de Educación, Cultura, Universidades y Empleo de la Generalitat Valenciana',
       'Códigos postales derivados del juego de datos de direcciones postales del proyecto [Cartociudad](https://www.cartociudad.es/web/portal), disponibles en el [Centro de descargas del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/cartociudad)',
       'Tiempos de viaje calculados utilizando el motor de rutas [OSRM](https://github.com/Project-OSRM/osrm-backend) a partir de la red de carreteras extraída de [OpenStreetMap](https://osm.org) publicado por [Geofabrik](https://download.geofabrik.de/europe/spain/valencia.html)',
-      'Mapa renderizado con [MapLibre GL JS](https://maplibre.org) usando teselas de [maps.black](https://maps.black) basadas en datos de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (licencia [ODbL](https://opendatacommons.org/licenses/odbl/))',
+      'Mapa renderizado con [MapLibre GL JS](https://maplibre.org) usando teselas de [OpenFreeMap](https://openfreemap.org) basadas en datos de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (licencia [ODbL](https://opendatacommons.org/licenses/odbl/))',
     ],
     contact: 'Contacto',
     contactText:

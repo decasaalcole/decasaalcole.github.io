@@ -4,6 +4,7 @@ import {
   SchoolDayType,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
 } from '../types/types';
 import type { Texts } from './es';
@@ -172,11 +173,23 @@ export const va: Texts = {
     Alameda: 'Albereda',
   },
 
+  // Icons of the map
+  kinds: {
+    [SchoolKind.Nursery]: 'Escola infantil',
+    [SchoolKind.Primary]: 'Infantil i primària',
+    [SchoolKind.Secondary]: 'Secundària',
+    [SchoolKind.PrimaryAndSecondary]: 'Primària i secundària',
+    [SchoolKind.Vocational]: 'Formació professional',
+    [SchoolKind.Special]: 'Educació especial',
+    [SchoolKind.Adults]: 'Educació de persones adultes',
+    [SchoolKind.Arts]: 'Música, dansa i arts',
+    [SchoolKind.Other]: 'Idiomes, esports i altres',
+  },
+
   map: {
     title: 'Mapa de centres',
     legend: 'Colors segons la titularitat',
-    town: 'Municipi',
-    regimen: 'Titularitat',
+    kinds: 'Tipus de centre',
     phone: 'Telèfon',
     moreInfo: 'Més info',
   },
@@ -197,7 +210,7 @@ export const va: Texts = {
       "Dades de les escoles extretes de la [Guia de Centres Docents](https://ceice.gva.es/va/web/centros-docentes/guia-de-centros-docentes) de la Conselleria d'Educació, Cultura, Universitats i Ocupació de la Generalitat Valenciana",
       "Codis postals derivats del conjunt de dades d'adreces postals del projecte [Cartociudad](https://www.cartociudad.es/web/portal), disponibles en el [Centre de descàrregues del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/cartociudad)",
       "Temps de viatge calculats amb el motor de rutes [OSRM](https://github.com/Project-OSRM/osrm-backend) a partir de la xarxa de carreteres extreta d'[OpenStreetMap](https://osm.org) publicada per [Geofabrik](https://download.geofabrik.de/europe/spain/valencia.html)",
-      'Mapa renderitzat amb [MapLibre GL JS](https://maplibre.org) usant tessel·les de [maps.black](https://maps.black) basades en dades de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (llicència [ODbL](https://opendatacommons.org/licenses/odbl/))',
+      'Mapa renderitzat amb [MapLibre GL JS](https://maplibre.org) usant tessel·les de [OpenFreeMap](https://openfreemap.org) basades en dades de [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (llicència [ODbL](https://opendatacommons.org/licenses/odbl/))',
     ],
     contact: 'Contacte',
     contactText:

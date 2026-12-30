@@ -5,10 +5,11 @@ import {
   School,
   SchoolEducationLevel,
   SchoolEducationType,
+  SchoolKind,
   SchoolRegimenType,
   rawSchool,
 } from '../src/types/types.ts';
-import { createFiles, prepareSchool, toGeoJson } from './schoolData.ts';
+import { createFiles, prepareSchool, schoolKind, toGeoJson } from './schoolData.ts';
 
 const createRawSchool = (changes: Partial<rawSchool>) =>
   ({
@@ -72,8 +73,29 @@ describe('prepareSchool', () => {
   });
 });
 
+it('takes the kind of school from its levels', () => {
+  const kindOf = (...levels: string[]) =>
+    schoolKind(createRawSchool({ niveles: levels.map((nivel) => ({ nivel })) }));
+  const { EI1, EI2, EP, ESP, ESO, BACH, CICLOS, ADU } = SchoolEducationLevel;
+
+  expect(kindOf(EI1)).toBe(SchoolKind.Nursery);
+  expect(kindOf(EI2, EP, ESP)).toBe(SchoolKind.Primary);
+  expect(kindOf(ESO, BACH, CICLOS)).toBe(SchoolKind.Secondary);
+  expect(kindOf(EI2, EP, ESO)).toBe(SchoolKind.PrimaryAndSecondary);
+  expect(kindOf(CICLOS)).toBe(SchoolKind.Vocational);
+  expect(kindOf(ESP)).toBe(SchoolKind.Special);
+  expect(kindOf(ADU)).toBe(SchoolKind.Adults);
+  expect(kindOf('ENSEÑANZAS PROFESIONALES DE MÚSICA')).toBe(SchoolKind.Arts);
+  expect(kindOf('IDIOMAS')).toBe(SchoolKind.Other);
+  expect(kindOf()).toBe(SchoolKind.Other);
+});
+
 it('draws the public schools last, on top of the others', () => {
-  const school = (reg: SchoolRegimenType) => ({ ...prepareSchool(createRawSchool({})), reg });
+  const school = (reg: SchoolRegimenType) => ({
+    ...prepareSchool(createRawSchool({})),
+    kind: SchoolKind.Primary,
+    reg,
+  });
   const { features } = toGeoJson([
     school(SchoolRegimenType.Public),
     school(SchoolRegimenType.PrivateConc),

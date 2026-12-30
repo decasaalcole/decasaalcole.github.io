@@ -96,12 +96,12 @@ Uses `HashRouter`, so URLs look like `/#/mapa` and GitHub Pages needs no rewrite
 | Path | Component |
 |------|-----------|
 | `/` | Hero (zip code) + Finder (filters) + Results |
-| `/mapa` | Map (MapLibre GL, OpenFreeMap tiles) |
+| `/mapa` | Map (MapLibre GL, OpenFreeMap tiles). `/#/mapa?pos=<zoom>/<lat>/<lng>` opens it at a position |
 | `/acerca-de` | About |
 
 ### Map
 
-`Map.tsx` renders all schools as a MapLibre GL layer using `data/map.json` (no filter applied). It is loaded with `lazy()` because MapLibre is large: do not import it from other components. Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
+`Map.tsx` renders all schools as a MapLibre GL layer using `data/map.json` (no filter applied). Schools are dots up to `ICONS_ZOOM`, then icons with the regimen color and a drawing of their `SchoolKind`, with names from `LABELS_ZOOM`. The kind comes from the levels, in `schoolKind()` of the plugin. The icons are drawn on a canvas from the paths in `mapIcons.ts`, which the legend also uses. It is loaded with `lazy()` because MapLibre is large: do not import it from other components. Color-codes by ownership regime. Uses OpenFreeMap (`tiles.openfreemap.org`) as the tile server, switching between `positron` (light) and `fiord` (dark) themes based on `prefers-color-scheme`. The position is written in the address by `map.helper.ts`; do not use the `hash` option of MapLibre, which breaks the routes of `HashRouter`. Popups are built with DOM nodes and `textContent`; do not insert school data as HTML.
 
 ### Styling
 

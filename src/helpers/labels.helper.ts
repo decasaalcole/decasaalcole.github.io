@@ -55,6 +55,13 @@ const capitalize = (word: string) =>
       return before + letter.toLocaleUpperCase('es');
     });
 
+// Name for the labels of the map, where the icon already says that it is a nursery school
+export function toMapLabel(name: string): string {
+  return toReadableName(
+    name.replace(/^CENTR[EO] PRIV\. ED\. INF(ANTIL|\. 1 ?er CICL[EO])\s*(?=\S)/, ''),
+  );
+}
+
 export function toReadableName(text: string): string {
   const words = text.trim().split(/\s+/);
 

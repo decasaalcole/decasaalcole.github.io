@@ -21,6 +21,19 @@ export enum SchoolEducationType {
   Adultos = 'ADU',
 }
 
+// Main activity of a school, for the icons of the map
+export enum SchoolKind {
+  Nursery = 'INF',
+  Primary = 'PRI',
+  Secondary = 'SEC',
+  PrimaryAndSecondary = 'ALL',
+  Vocational = 'FP',
+  Special = 'ESP',
+  Adults = 'ADU',
+  Arts = 'ART',
+  Other = 'OTHER',
+}
+
 export enum FilterType {
   Distance = 'dist',
   Time = 'time',
@@ -168,7 +181,9 @@ export interface SchoolResult extends School {
 export type SchoolProperties = {
   id: string;
   reg: SchoolRegimenType;
+  kind: SchoolKind;
   deno: string;
+  label: string; // short name
   muni: string;
   tel?: string;
 };
