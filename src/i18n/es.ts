@@ -99,6 +99,7 @@ export const es = {
     levels: 'Niveles',
     units: 'unidades',
     call: 'Llamar',
+    map: 'Ver en el mapa',
     directions: 'Cómo ir',
     record: 'Ver ficha',
     continuousDay: 'Jornada continua, de 9 a 14 h. Actividades hasta las 17 h.',
@@ -124,12 +125,12 @@ export const es = {
     Carretera: 'Ctra.',
   } as Record<string, string>,
 
-  // Icons of the map
+  // Icons and filters of the map
   kinds: {
-    [SchoolKind.Nursery]: 'Escuela infantil',
-    [SchoolKind.Primary]: 'Infantil y primaria',
+    [SchoolKind.Nursery]: 'Infantil 0-3',
+    [SchoolKind.Preschool]: 'Infantil 3-6',
+    [SchoolKind.Primary]: 'Primaria',
     [SchoolKind.Secondary]: 'Secundaria',
-    [SchoolKind.PrimaryAndSecondary]: 'Primaria y secundaria',
     [SchoolKind.Vocational]: 'Formación profesional',
     [SchoolKind.Special]: 'Educación especial',
     [SchoolKind.Adults]: 'Educación de adultos',
@@ -139,8 +140,10 @@ export const es = {
 
   map: {
     title: 'Mapa de centros',
+    filter: 'Filtrar',
     legend: 'Colores según la titularidad',
-    kinds: 'Tipos de centro',
+    kinds: 'Niveles',
+    showAll: 'Ver todos',
     phone: 'Teléfono',
     moreInfo: 'Más info',
   },

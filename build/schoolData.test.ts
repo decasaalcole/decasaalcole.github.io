@@ -9,7 +9,7 @@ import {
   SchoolRegimenType,
   rawSchool,
 } from '../src/types/types.ts';
-import { createFiles, prepareSchool, schoolKind, toGeoJson } from './schoolData.ts';
+import { createFiles, prepareSchool, schoolKinds, toGeoJson } from './schoolData.ts';
 
 const createRawSchool = (changes: Partial<rawSchool>) =>
   ({
@@ -73,27 +73,29 @@ describe('prepareSchool', () => {
   });
 });
 
-it('takes the kind of school from its levels', () => {
-  const kindOf = (...levels: string[]) =>
-    schoolKind(createRawSchool({ niveles: levels.map((nivel) => ({ nivel })) }));
+it('takes the kinds of school from its levels', () => {
+  const kindsOf = (...levels: string[]) =>
+    schoolKinds(createRawSchool({ niveles: levels.map((nivel) => ({ nivel })) }));
   const { EI1, EI2, EP, ESP, ESO, BACH, CICLOS, ADU } = SchoolEducationLevel;
+  const { Nursery, Preschool, Primary, Secondary, Vocational, Special, Adults, Arts, Other } =
+    SchoolKind;
 
-  expect(kindOf(EI1)).toBe(SchoolKind.Nursery);
-  expect(kindOf(EI2, EP, ESP)).toBe(SchoolKind.Primary);
-  expect(kindOf(ESO, BACH, CICLOS)).toBe(SchoolKind.Secondary);
-  expect(kindOf(EI2, EP, ESO)).toBe(SchoolKind.PrimaryAndSecondary);
-  expect(kindOf(CICLOS)).toBe(SchoolKind.Vocational);
-  expect(kindOf(ESP)).toBe(SchoolKind.Special);
-  expect(kindOf(ADU)).toBe(SchoolKind.Adults);
-  expect(kindOf('ENSEÑANZAS PROFESIONALES DE MÚSICA')).toBe(SchoolKind.Arts);
-  expect(kindOf('IDIOMAS')).toBe(SchoolKind.Other);
-  expect(kindOf()).toBe(SchoolKind.Other);
+  expect(kindsOf(EI1)).toEqual([Nursery]);
+  expect(kindsOf(CICLOS, BACH, EP, EI2, ESO)).toEqual([Preschool, Primary, Secondary, Vocational]);
+  expect(kindsOf(EI2, EI1, EP, ESP)).toEqual([Nursery, Preschool, Primary]);
+  expect(kindsOf(ESO, ADU)).toEqual([Secondary]);
+  expect(kindsOf(ESP)).toEqual([Special]);
+  expect(kindsOf(ADU)).toEqual([Adults]);
+  expect(kindsOf('ENSEÑANZAS PROFESIONALES DE MÚSICA')).toEqual([Arts]);
+  expect(kindsOf('CICLOS FORMATIVOS DE ARTES PLÁSTICAS Y DISEÑO')).toEqual([Arts]);
+  expect(kindsOf('IDIOMAS')).toEqual([Other]);
+  expect(kindsOf()).toEqual([Other]);
 });
 
 it('draws the public schools last, on top of the others', () => {
   const school = (reg: SchoolRegimenType) => ({
     ...prepareSchool(createRawSchool({})),
-    kind: SchoolKind.Primary,
+    kinds: [SchoolKind.Primary],
     reg,
   });
   const { features } = toGeoJson([

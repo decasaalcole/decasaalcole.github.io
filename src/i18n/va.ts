@@ -98,6 +98,7 @@ export const va: Texts = {
     levels: 'Nivells',
     units: 'unitats',
     call: 'Telefonar',
+    map: 'Veure al mapa',
     directions: 'Com anar-hi',
     record: 'Veure fitxa',
     continuousDay: 'Jornada contínua, de 9 a 14 h. Activitats fins a les 17 h.',
@@ -173,12 +174,12 @@ export const va: Texts = {
     Alameda: 'Albereda',
   },
 
-  // Icons of the map
+  // Icons and filters of the map
   kinds: {
-    [SchoolKind.Nursery]: 'Escola infantil',
-    [SchoolKind.Primary]: 'Infantil i primària',
+    [SchoolKind.Nursery]: 'Infantil 0-3',
+    [SchoolKind.Preschool]: 'Infantil 3-6',
+    [SchoolKind.Primary]: 'Primària',
     [SchoolKind.Secondary]: 'Secundària',
-    [SchoolKind.PrimaryAndSecondary]: 'Primària i secundària',
     [SchoolKind.Vocational]: 'Formació professional',
     [SchoolKind.Special]: 'Educació especial',
     [SchoolKind.Adults]: 'Educació de persones adultes',
@@ -188,8 +189,10 @@ export const va: Texts = {
 
   map: {
     title: 'Mapa de centres',
+    filter: 'Filtra',
     legend: 'Colors segons la titularitat',
-    kinds: 'Tipus de centre',
+    kinds: 'Nivells',
+    showAll: 'Mostra-ho tot',
     phone: 'Telèfon',
     moreInfo: 'Més info',
   },

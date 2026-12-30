@@ -90,3 +90,6 @@ export function getMaxDistance(codes: ToZipCodeDistTime[] | null): number {
 export function moreInfo(codigo: string, language: Language): string {
   return `https://xacen.gva.es/xacen-frontend/centro?codigoCentro=${codigo}&lang=${language}`;
 }
+
+export const directionsUrl = (lat: string | number, lng: string | number) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;

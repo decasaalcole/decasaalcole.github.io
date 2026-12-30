@@ -1,17 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { Feature, Point } from 'geojson';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-import { moreInfo } from '../helpers/school.helper';
+import { directionsUrl, moreInfo } from '../helpers/school.helper';
 import { MAP_DATA_URL } from '../helpers/data.helper';
 import { toOptions } from '../helpers/labels.helper';
-import { formatMapPosition, parseMapPosition } from '../helpers/map.helper';
+import {
+  formatMapHash,
+  type MapFilters,
+  matchesFilters,
+  NO_FILTERS,
+  parseMapHash,
+} from '../helpers/map.helper';
 import type { Texts } from '../i18n/es';
 import { type Language, useLanguage } from '../i18n/language';
-import { SchoolProperties, SchoolRegimenType } from '../types/types';
-import { addSchoolIcons, KIND_PATHS } from './mapIcons';
+import { SchoolKind, SchoolProperties, SchoolRegimenType } from '../types/types';
+import { addSchoolIcons, KIND_PATHS, MAX_ICON_SCALE } from './mapIcons';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './Map.css';
@@ -19,8 +26,11 @@ import './Map.css';
 // maplibre-gl v6 resolves its worker relative to its own module URL, which breaks once bundled
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
-// Build the popup with DOM nodes so school data is always inserted as text, never as HTML
-function buildPopupContent(schools: SchoolProperties[], t: Texts, language: Language): HTMLElement {
+type SchoolFeature = Feature<Point, SchoolProperties>;
+
+// Build the popup with DOM nodes so school data is always inserted as text, never as HTML.
+// The first school is the one shown open
+function buildPopupContent(schools: SchoolFeature[], t: Texts, language: Language): HTMLElement {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -28,21 +38,28 @@ function buildPopupContent(schools: SchoolProperties[], t: Texts, language: Lang
     return node;
   };
 
-  const buildDetails = ({ kind, reg, muni }: SchoolProperties) => {
+  const buildDetails = ({ kinds, reg, muni }: SchoolProperties) => {
+    const kindNames = kinds.split('-').map((kind) => t.kinds[kind as SchoolKind]);
     const details = el('div', 'popup-details');
-    details.append(el('p', '', `${t.kinds[kind]} · ${t.regimen[reg]}`), el('p', '', muni));
+    details.append(el('p', '', kindNames.join(' · ')), el('p', '', `${t.regimen[reg]} · ${muni}`));
     return details;
   };
 
   // Shared by all the schools, so it stays in place when another one is opened
   const footer = el('div', 'popup-footer');
-  const updateFooter = ({ id, deno, tel }: SchoolProperties) => {
-    const moreInfoBtn = el('button', 'more-info', t.map.moreInfo);
+  const updateFooter = ({ geometry, properties: { id, deno, tel } }: SchoolFeature) => {
+    const moreInfoBtn = el('button', 'popup-action', t.map.moreInfo);
     moreInfoBtn.setAttribute('aria-label', `${t.map.moreInfo}: ${deno}`);
     moreInfoBtn.addEventListener('click', () =>
       window.open(moreInfo(id, language), '_blank', 'noopener'),
     );
-    footer.replaceChildren(moreInfoBtn);
+    const [lng, lat] = geometry.coordinates;
+    const directionsLink = el('a', 'popup-action', t.school.directions);
+    directionsLink.href = directionsUrl(lat, lng);
+    directionsLink.target = '_blank';
+    directionsLink.rel = 'noopener';
+    directionsLink.setAttribute('aria-label', `${t.school.directions}: ${deno}`);
+    footer.replaceChildren(moreInfoBtn, directionsLink);
     if (tel) {
       const telLink = el('a', '', tel);
       telLink.href = `tel:${tel}`;
@@ -54,7 +71,8 @@ function buildPopupContent(schools: SchoolProperties[], t: Texts, language: Lang
 
   const container = el('div');
   if (schools.length === 1) {
-    container.append(el('h3', '', schools[0].deno), buildDetails(schools[0]), footer);
+    const { properties } = schools[0];
+    container.append(el('h3', '', properties.deno), buildDetails(properties), footer);
     return container;
   }
 
@@ -64,13 +82,13 @@ function buildPopupContent(schools: SchoolProperties[], t: Texts, language: Lang
     const entry = el('details');
     entry.name = 'popup-school';
     entry.open = i === 0;
-    const summary = el('summary', '', school.deno);
+    const summary = el('summary', '', school.properties.deno);
     summary.addEventListener('click', (e) => {
       // There is always one open, the one of the footer
       if (entry.open) e.preventDefault();
       else updateFooter(school);
     });
-    entry.append(summary, buildDetails(school));
+    entry.append(summary, buildDetails(school.properties));
     list.append(entry);
   });
   container.append(el('p', 'popup-count', `${schools.length} ${t.results.many}`), list, footer);
@@ -106,32 +124,27 @@ const byRegimen = <T extends string | number>(
 const DEFAULT_POSITION = { zoom: 7, lat: 39.44, lng: -0.3 };
 
 // Below this zoom the schools of a city are too close, so they are plain dots
-const ICONS_ZOOM = 13;
-const LABELS_ZOOM = 14;
+const ICONS_ZOOM = 14;
+const LABELS_ZOOM = 15;
 
-// Schools closer than this to the clicked one go in the same popup, in meters
+// Schools closer than this to the opened one go in the same popup, in meters
 const SAME_PLACE = 25;
 
-// The schools under the pointer that are in the same place as the top one. The others can
-// be opened by zooming in. The same school can come from several layers
-function schoolsInSamePlace(features: maplibregl.MapGeoJSONFeature[]) {
-  const points = features.flatMap(({ geometry, properties }) =>
-    geometry.type === 'Point'
-      ? {
-          position: new maplibregl.LngLat(geometry.coordinates[0], geometry.coordinates[1]),
-          properties: properties as SchoolProperties,
-        }
-      : [],
-  );
-  if (points.length === 0) return undefined;
+const positionOf = ({ geometry }: SchoolFeature) =>
+  new maplibregl.LngLat(geometry.coordinates[0], geometry.coordinates[1]);
 
-  const { position } = points[0];
-  const schools = points
-    .filter((point) => position.distanceTo(point.position) <= SAME_PLACE)
-    .map(({ properties }) => properties)
-    .filter(({ id }, i, all) => all.findIndex((school) => school.id === id) === i);
-  return { position, schools };
+function applyFilters(map: maplibregl.Map, { regimens, kinds }: MapFilters) {
+  const filter: ExpressionSpecification = ['all'];
+  if (regimens.length > 0) filter.push(['in', ['get', 'reg'], ['literal', regimens]]);
+  // "kinds" is a text, so this looks for the code inside it
+  if (kinds.length > 0) {
+    filter.push(['any', ...kinds.map((kind) => ['in', kind, ['get', 'kinds']])] as never);
+  }
+  for (const layer of SCHOOL_LAYERS) map.setFilter(layer, filter);
 }
+
+const toggle = <T,>(values: T[], value: T) =>
+  values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
 
 // Moves the map when the popup does not fit in it
 function showWholePopup(map: maplibregl.Map, popup: maplibregl.Popup) {
@@ -175,11 +188,11 @@ function addSchoolLayers(map: maplibregl.Map) {
       layout: {
         'text-field': ['get', 'label'],
         'text-font': ['Noto Sans Regular'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], LABELS_ZOOM, 11, 17, 14],
+        'text-size': ['interpolate', ['linear'], ['zoom'], LABELS_ZOOM, 12, 18, 16],
         'text-max-width': 9,
         'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
         // Enough to clear the icon at any zoom, or the label would collide with it and be hidden
-        'text-radial-offset': 1.5,
+        'text-radial-offset': 1.8,
         'text-justify': 'auto',
         // When there is no room for all, public schools go first
         'symbol-sort-key': byRegimen({
@@ -200,13 +213,20 @@ function addSchoolLayers(map: maplibregl.Map) {
       source: 'schools',
       minzoom: ICONS_ZOOM,
       layout: {
-        'icon-image': ['concat', ['get', 'reg'], '-', ['get', 'kind']],
-        'icon-size': ['interpolate', ['linear'], ['zoom'], ICONS_ZOOM, 0.65, 16, 1],
+        'icon-image': ['concat', ['get', 'reg'], '-', ['get', 'kinds']],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], ICONS_ZOOM, 0.75, 18, MAX_ICON_SCALE],
         'icon-allow-overlap': true,
+        'icon-padding': 0,
         // Keep the order of the data, with the public schools on top
         'symbol-z-order': 'source',
       },
     });
+}
+
+// Without the router, so that moving the map does not render the page again
+function updateAddress(map: maplibregl.Map, filters: MapFilters) {
+  const hash = formatMapHash({ zoom: map.getZoom(), ...map.getCenter() }, filters);
+  window.history.replaceState(window.history.state, '', hash);
 }
 
 export function Map() {
@@ -214,7 +234,24 @@ export function Map() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const popup = useRef<maplibregl.Popup>(null);
   const [hasFailed, setHasFailed] = useState(false);
-  const [showsIcons, setShowsIcons] = useState(false);
+  // null until the data loads
+  const [schools, setSchools] = useState<SchoolProperties[] | null>(null);
+  const [isWide] = useState(() => window.innerWidth >= 700);
+
+  const mapRef = useRef<maplibregl.Map>(null);
+  const [filters, setFilters] = useState(
+    () => parseMapHash(window.location.hash)?.filters ?? NO_FILTERS,
+  );
+  // The same filters, for the events of the map
+  const currentFilters = useRef(filters);
+
+  const changeFilters = useCallback((newFilters: MapFilters) => {
+    currentFilters.current = newFilters;
+    setFilters(newFilters);
+    popup.current?.remove();
+    // Before the map loads there are no layers: they take the filters when they are added
+    if (mapRef.current?.getLayer(SCHOOL_LAYERS[0])) applyFilters(mapRef.current, newFilters);
+  }, []);
 
   // The map is created once, so its click handler reads the current language from here
   const texts = useRef({ t, language });
@@ -233,7 +270,8 @@ export function Map() {
 
     const mapStyle = `https://tiles.openfreemap.org/styles/${mapStyleTheme}`;
 
-    const position = parseMapPosition(window.location.hash) ?? DEFAULT_POSITION;
+    const arrival = parseMapHash(window.location.hash);
+    const position = arrival?.position ?? DEFAULT_POSITION;
 
     const map = new maplibregl.Map({
       container: mapContainer.current,
@@ -242,25 +280,66 @@ export function Map() {
       zoom: position.zoom,
     });
 
+    mapRef.current = map;
+
+    let features: SchoolFeature[] = []; // empty until the data loads
+
+    // Opens a school, along with the others in the same place that the filters show
+    const openSchool = (id: string) => {
+      const school = features.find(({ properties }) => properties.id === id);
+      if (!school) return;
+
+      const position = positionOf(school);
+      const others = features.filter(
+        (other) =>
+          other !== school &&
+          matchesFilters(other.properties, currentFilters.current) &&
+          position.distanceTo(positionOf(other)) <= SAME_PLACE,
+      );
+
+      const { t, language } = texts.current;
+      popup.current?.remove();
+      popup.current = new maplibregl.Popup({ maxWidth: '320px', focusAfterOpen: false })
+        .setLngLat(position)
+        .setDOMContent(buildPopupContent([school, ...others], t, language))
+        .addTo(map);
+      // MapLibre would also scroll the map to the focused element, out of its place
+      popup.current
+        .getElement()
+        .querySelector<HTMLElement>('summary, button')
+        ?.focus({ preventScroll: true });
+      showWholePopup(map, popup.current);
+    };
+
     // When ready, load the schools data
-    map.on('load', () => addSchoolLayers(map));
 
-    const updateLegend = () => setShowsIcons(map.getZoom() >= ICONS_ZOOM);
-    updateLegend();
-    map.on('zoom', updateLegend);
+    map.on('load', () => {
+      addSchoolLayers(map);
+      applyFilters(map, currentFilters.current);
 
-    // Without the router, so that moving the map does not render the page again
-    map.on('moveend', () => {
-      const hash = formatMapPosition({ zoom: map.getZoom(), ...map.getCenter() });
-      window.history.replaceState(window.history.state, '', hash);
+      map
+        .getSource<maplibregl.GeoJSONSource>('schools')
+        ?.getData()
+        .then((data) => {
+          if (mapRef.current !== map || data.type !== 'FeatureCollection') return;
+          features = data.features as SchoolFeature[];
+          setSchools(features.map(({ properties }) => properties));
+          if (arrival?.school) openSchool(arrival.school);
+        });
     });
 
-    // Another position written in the address bar, or the back button
-    const goToPosition = () => {
-      const position = parseMapPosition(window.location.hash);
+    map.on('moveend', () => updateAddress(map, currentFilters.current));
+
+    // Another address written by hand, or the back button
+    const readAddress = () => {
+      const state = parseMapHash(window.location.hash);
+      if (!state) return;
+      changeFilters(state.filters);
+      const { position, school } = state;
       if (position) map.jumpTo({ center: [position.lng, position.lat], zoom: position.zoom });
+      if (school) openSchool(school);
     };
-    window.addEventListener('hashchange', goToPosition);
+    window.addEventListener('hashchange', readAddress);
 
     map.on('error', (e) => {
       if ('sourceId' in e && e.sourceId === 'schools') setHasFailed(true);
@@ -277,54 +356,75 @@ export function Map() {
 
     // Add a popup on click
     map.on('click', SCHOOL_LAYERS, (e) => {
-      const place = schoolsInSamePlace(e.features ?? []);
-      if (!place) return;
-
-      const { t, language } = texts.current;
-      popup.current = new maplibregl.Popup({ maxWidth: '280px', focusAfterOpen: false })
-        .setLngLat(place.position)
-        .setDOMContent(buildPopupContent(place.schools, t, language))
-        .addTo(map);
-      // MapLibre would also scroll the map to the focused element, out of its place
-      popup.current
-        .getElement()
-        .querySelector<HTMLElement>('summary, button')
-        ?.focus({ preventScroll: true });
-      showWholePopup(map, popup.current);
+      const school = e.features?.[0]?.properties as SchoolProperties | undefined;
+      if (school) openSchool(school.id);
     });
 
     return () => {
-      window.removeEventListener('hashchange', goToPosition);
+      window.removeEventListener('hashchange', readAddress);
+      mapRef.current = null;
       map.remove();
     };
-  }, []);
+  }, [changeFilters]);
+
+  const filterBy = (newFilters: MapFilters) => {
+    changeFilters(newFilters);
+    if (mapRef.current) updateAddress(mapRef.current, newFilters);
+  };
+  const { regimens, kinds } = filters;
+  const total = schools?.filter((school) => matchesFilters(school, filters)).length;
 
   return (
     <div className="map-wrap">
       <h1 className="visually-hidden">{t.map.title}</h1>
       <div ref={mapContainer} className="map" />
       <div className="map-legend">
+        <div className="map-legend__title">
+          <h2>{t.map.filter}</h2>
+          <output>
+            {total !== undefined &&
+              `${total.toLocaleString(t.locale)} ${total === 1 ? t.results.one : t.results.many}`}
+          </output>
+        </div>
         <ul aria-label={t.map.legend}>
           {toOptions(t.regimen).map(({ value, label }) => (
-            <li key={value} data-regimen={value}>
-              {label}
+            <li key={value}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={regimens.includes(value)}
+                  onChange={() => filterBy({ kinds, regimens: toggle(regimens, value) })}
+                />
+                <span className="map-legend__color" data-regimen={value} />
+                {label}
+              </label>
             </li>
           ))}
         </ul>
-        {showsIcons && (
-          <details open={window.innerWidth >= 700}>
-            <summary>{t.map.kinds}</summary>
-            <ul>
-              {toOptions(t.kinds).map(({ value, label }) => (
-                <li key={value}>
+        <details open={isWide}>
+          <summary>{t.map.kinds}</summary>
+          <ul aria-label={t.map.kinds}>
+            {toOptions(t.kinds).map(({ value, label }) => (
+              <li key={value}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={kinds.includes(value)}
+                    onChange={() => filterBy({ regimens, kinds: toggle(kinds, value) })}
+                  />
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d={KIND_PATHS[value]} fillRule="evenodd" />
                   </svg>
                   {label}
-                </li>
-              ))}
-            </ul>
-          </details>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
+        {(regimens.length > 0 || kinds.length > 0) && (
+          <button type="button" className="map-legend__all" onClick={() => filterBy(NO_FILTERS)}>
+            {t.map.showAll}
+          </button>
         )}
       </div>
       {hasFailed && (
