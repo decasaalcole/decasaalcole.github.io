@@ -189,6 +189,21 @@ export const va: Texts = {
 
   map: {
     title: 'Mapa de centres',
+    openHint: 'Prem per a veure detalls',
+    locationFailed:
+      'No hem pogut obtindre la teua ubicació. Comprova que el navegador té permís per a usar-la.',
+    close: 'Tanca',
+    // Buttons of MapLibre, with its own keys
+    controls: {
+      'NavigationControl.ZoomIn': 'Apropa',
+      'NavigationControl.ZoomOut': 'Allunya',
+      'NavigationControl.ResetBearing': 'Torna a posar el nord a dalt',
+      'GeolocateControl.FindMyLocation': 'Mostra la meua ubicació',
+      'GeolocateControl.LocationNotAvailable': 'No es pot obtindre la teua ubicació',
+      'Popup.Close': 'Tanca',
+      'AttributionControl.ToggleAttribution': 'Mostra o amaga els crèdits',
+      'Map.Title': 'Mapa',
+    },
     filter: 'Filtra',
     legend: 'Colors segons la titularitat',
     kinds: 'Nivells',

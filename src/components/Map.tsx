@@ -91,7 +91,11 @@ function buildPopupContent(schools: SchoolFeature[], t: Texts, language: Languag
     entry.append(summary, buildDetails(school.properties));
     list.append(entry);
   });
-  container.append(el('p', 'popup-count', `${schools.length} ${t.results.many}`), list, footer);
+  container.append(
+    el('p', 'popup-count', `${schools.length} ${t.results.many}. ${t.map.openHint}`),
+    list,
+    footer,
+  );
   return container;
 }
 
@@ -223,6 +227,44 @@ function addSchoolLayers(map: maplibregl.Map) {
     });
 }
 
+// The control of MapLibre only shows that it is waiting when it follows the user, and a
+// position can take several seconds, so this adds the same style to its button
+function addLocationControl(map: maplibregl.Map, onChange: (hasFailed: boolean) => void) {
+  const control = new maplibregl.GeolocateControl({
+    positionOptions: {
+      // The position of the network is enough for this zoom, and much faster than the GPS
+      enableHighAccuracy: false,
+      maximumAge: 5 * 60 * 1000,
+      timeout: 10 * 1000,
+    },
+    // Without a duration, the flight from another city takes several seconds
+    fitBoundsOptions: { maxZoom: 15, duration: 1500 },
+    showAccuracyCircle: false,
+  });
+  map.addControl(control, 'top-right');
+
+  const setWaiting = (button: Element | null | undefined, isWaiting: boolean) => {
+    button?.classList.toggle('maplibregl-ctrl-geolocate-waiting', isWaiting);
+    button?.classList.toggle('maplibregl-ctrl-geolocate-active', isWaiting);
+    button?.setAttribute('aria-busy', String(isWaiting));
+  };
+  const selector = '.maplibregl-ctrl-geolocate';
+  const finish = (hasFailed: boolean) => {
+    setWaiting(map.getContainer().querySelector(selector), false);
+    onChange(hasFailed);
+  };
+
+  // The button is created later, so this listens on the map
+  map.getContainer().addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest(selector) : null;
+    if (!button) return;
+    onChange(false);
+    setWaiting(button, true);
+  });
+  control.on('geolocate', () => finish(false));
+  control.on('error', () => finish(true));
+}
+
 // Without the router, so that moving the map does not render the page again
 function updateAddress(map: maplibregl.Map, filters: MapFilters) {
   const hash = formatMapHash({ zoom: map.getZoom(), ...map.getCenter() }, filters);
@@ -234,6 +276,7 @@ export function Map() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const popup = useRef<maplibregl.Popup>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [locationFailed, setLocationFailed] = useState(false);
   // null until the data loads
   const [schools, setSchools] = useState<SchoolProperties[] | null>(null);
   const [isWide] = useState(() => window.innerWidth >= 700);
@@ -278,7 +321,11 @@ export function Map() {
       style: mapStyle,
       center: [position.lng, position.lat],
       zoom: position.zoom,
+      locale: texts.current.t.map.controls,
     });
+
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    addLocationControl(map, setLocationFailed);
 
     mapRef.current = map;
 
@@ -427,6 +474,14 @@ export function Map() {
           </button>
         )}
       </div>
+      {locationFailed && (
+        <div className="map-error" role="alert">
+          <p>{t.map.locationFailed}</p>
+          <button type="button" className="primary-btn" onClick={() => setLocationFailed(false)}>
+            {t.map.close}
+          </button>
+        </div>
+      )}
       {hasFailed && (
         <p className="map-error" role="alert">
           {t.load.failed}

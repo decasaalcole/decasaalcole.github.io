@@ -28,6 +28,7 @@
   --color-pub: #0a74c9;
   --color-conc: #f03a3a;
   --color-priv: #2b3641;
+  --color-location: #8e24aa;
 
   /* ── Layout and type ── */
   --gutter: clamp(16px, 5vw, 72px);
@@ -67,6 +68,7 @@
     --color-pub: #5cbcff;
     --color-conc: #ff8a7a;
     --color-priv: #f3f5f7;
+    --color-location: #d58bff;
   }
 }
 

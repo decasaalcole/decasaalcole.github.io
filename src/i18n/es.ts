@@ -140,6 +140,21 @@ export const es = {
 
   map: {
     title: 'Mapa de centros',
+    openHint: 'Pulsa para ver detalles',
+    locationFailed:
+      'No hemos podido obtener tu ubicación. Comprueba que el navegador tiene permiso para usarla.',
+    close: 'Cerrar',
+    // Buttons of MapLibre, with its own keys
+    controls: {
+      'NavigationControl.ZoomIn': 'Acercar',
+      'NavigationControl.ZoomOut': 'Alejar',
+      'NavigationControl.ResetBearing': 'Volver a poner el norte arriba',
+      'GeolocateControl.FindMyLocation': 'Mostrar mi ubicación',
+      'GeolocateControl.LocationNotAvailable': 'No se puede obtener tu ubicación',
+      'Popup.Close': 'Cerrar',
+      'AttributionControl.ToggleAttribution': 'Mostrar u ocultar los créditos',
+      'Map.Title': 'Mapa',
+    },
     filter: 'Filtrar',
     legend: 'Colores según la titularidad',
     kinds: 'Niveles',

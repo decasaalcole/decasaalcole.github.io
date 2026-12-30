@@ -161,11 +161,69 @@
   box-shadow: 0 1px 6px rgb(0 0 0 / 25%);
   text-align: center;
   transform: translate(-50%, -50%);
+
+  p {
+    margin: 0 0 12px;
+  }
 }
 
-/* Above the legend, which would cover it on phones */
+/* Above the legend and the controls, which would cover it on phones */
 .maplibregl-popup {
-  z-index: 1;
+  z-index: 3;
+}
+
+/* The location of the user is a pin, as the blue dot of MapLibre looks like a public school */
+.maplibregl-user-location-dot {
+  --pin: var(--color-location);
+  background: none;
+  pointer-events: none; /* the schools below can be clicked */
+
+  /* The pulse of the dot */
+  &::before {
+    display: none;
+  }
+
+  /* A square with 3 round corners. The other one is the tip, in the center of the element */
+  &::after {
+    display: block;
+    top: auto;
+    bottom: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    border-color: var(--surface);
+    border-radius: 50% 50% 50% 0;
+    background: radial-gradient(circle, var(--surface) 0 4.5px, var(--pin) 5.5px);
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+  }
+}
+
+.maplibregl-user-location-dot-stale {
+  --pin: var(--muted);
+}
+
+.maplibregl-ctrl-group {
+  background: var(--surface);
+
+  button + button {
+    border-top-color: var(--line);
+  }
+
+  /* Easier to touch */
+  @media (pointer: coarse) {
+    button {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  /* MapLibre only has dark icons. The turn of the hue keeps the blue of the active location */
+  @media (prefers-color-scheme: dark) {
+    .maplibregl-ctrl-icon {
+      filter: invert(1) hue-rotate(180deg);
+    }
+  }
 }
 
 .maplibregl-popup-content {
@@ -203,6 +261,19 @@
 
   details {
     border-top: 1px solid var(--line);
+
+    /* Like a link, except the open one, which cannot be closed */
+    &:not([open]) summary {
+      color: var(--color-pub);
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &[open] summary {
+      cursor: default;
+    }
   }
 
   summary {
