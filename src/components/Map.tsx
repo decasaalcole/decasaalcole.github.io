@@ -472,20 +472,26 @@ export function Map() {
     if (mapRef.current) updateAddress(mapRef.current, newFilters);
   };
   const { regimens, kinds } = filters;
+  const activeFilters = regimens.length + kinds.length;
   const total = schools?.filter((school) => matchesFilters(school, filters)).length;
 
   return (
     <div className="map-wrap">
       <h1 className="visually-hidden">{t.map.title}</h1>
       <div ref={mapContainer} className="map" />
-      <div className="map-legend">
-        <div className="map-legend__title">
-          <h2>{t.map.filter}</h2>
-          <output>
+      {/* On phones it starts closed, as it would cover most of the map */}
+      <details className="map-legend" open={isWide}>
+        <summary className="map-legend__title">
+          <h2>
+            {t.map.filter}
+            {activeFilters > 0 && ` (${activeFilters})`}
+          </h2>
+          {/* Not an <output>: a click on it would not open the legend */}
+          <span className="map-legend__total" role="status">
             {total !== undefined &&
               `${total.toLocaleString(t.locale)} ${total === 1 ? t.results.one : t.results.many}`}
-          </output>
-        </div>
+          </span>
+        </summary>
         <ul aria-label={t.map.legend}>
           {toOptions(t.regimen).map(({ value, label }) => (
             <li key={value}>
@@ -521,12 +527,12 @@ export function Map() {
             ))}
           </ul>
         </details>
-        {(regimens.length > 0 || kinds.length > 0) && (
+        {activeFilters > 0 && (
           <button type="button" className="map-legend__all" onClick={() => filterBy(NO_FILTERS)}>
             {t.map.showAll}
           </button>
         )}
-      </div>
+      </details>
       <output className="map-notice">{shareResult && t.map.shareResult[shareResult]}</output>
       {locationProblem && (
         <div className="map-error" role="alert">

@@ -29,11 +29,39 @@
 
   .map-legend__title {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .map-legend__total {
+      margin-left: auto;
+      padding-left: 8px;
+    }
+
+    /* An arrow, down when closed and up when open */
+    &::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      margin: -4px 2px 0 4px;
+      border: solid currentcolor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+
+  &[open] > .map-legend__title {
     margin-bottom: 4px;
-    padding: 2px 8px;
+
+    &::after {
+      margin-top: 4px;
+      transform: rotate(225deg);
+    }
   }
 
   h2 {
@@ -41,7 +69,7 @@
     font-size: 1rem;
   }
 
-  output {
+  .map-legend__total {
     color: var(--muted);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
