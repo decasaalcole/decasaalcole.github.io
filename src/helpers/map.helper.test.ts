@@ -57,3 +57,8 @@ it('gives the route of the map centered on a school, if its place is known', () 
   expect(parseMapHash(`#${route}`)?.school).toBe(codigo);
   expect(schoolMapRoute({ codigo, lat: '0', long: '0' })).toBeUndefined();
 });
+
+it('writes the open school in the shared address', () => {
+  const hash = formatMapHash({ zoom: 16, lat: 39, lng: 0 }, NO_FILTERS, '03000047');
+  expect(parseMapHash(hash)).toMatchObject({ school: '03000047', position: { zoom: 16 } });
+});

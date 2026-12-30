@@ -189,6 +189,11 @@ export const va: Texts = {
 
   map: {
     title: 'Mapa de centres',
+    share: 'Comparteix este mapa',
+    shareResult: {
+      copied: 'Enllaç copiat',
+      failed: "No s'ha pogut copiar l'enllaç. Copia l'adreça del navegador.",
+    },
     openHint: 'Prem per a veure detalls',
     locationProblem: {
       denied:
@@ -203,7 +208,6 @@ export const va: Texts = {
     controls: {
       'NavigationControl.ZoomIn': 'Apropa',
       'NavigationControl.ZoomOut': 'Allunya',
-      'NavigationControl.ResetBearing': 'Torna a posar el nord a dalt',
       'GeolocateControl.FindMyLocation': 'Mostra la meua ubicació',
       'GeolocateControl.LocationNotAvailable': 'No es pot obtindre la teua ubicació',
       'Popup.Close': 'Tanca',

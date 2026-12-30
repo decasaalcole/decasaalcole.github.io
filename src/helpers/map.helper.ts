@@ -62,11 +62,16 @@ export function parseMapHash(
   };
 }
 
-export function formatMapHash({ zoom, lat, lng }: MapPosition, filters: MapFilters): string {
+export function formatMapHash(
+  { zoom, lat, lng }: MapPosition,
+  filters: MapFilters,
+  school?: string,
+): string {
   const round = (value: number, decimals: number) => Number(value.toFixed(decimals));
   const params = [`pos=${round(zoom, 2)}/${round(lat, 5)}/${round(lng, 5)}`];
   if (filters.regimens.length > 0) params.push(`reg=${filters.regimens.join(',')}`);
   if (filters.kinds.length > 0) params.push(`nivel=${filters.kinds.join(',')}`);
+  if (school) params.push(`centro=${school}`);
   return `${MAP_ROUTE}?${params.join('&')}`;
 }
 
@@ -80,6 +85,5 @@ export function schoolMapRoute({
 }: Pick<School, 'codigo' | 'lat' | 'long'>): string | undefined {
   const position = { zoom: SCHOOL_ZOOM, lat: Number(lat), lng: Number(long) };
   if (!position.lat || !position.lng) return undefined;
-  const hash = formatMapHash(position, NO_FILTERS);
-  return `${hash.slice(1)}&centro=${codigo}`; // the router adds the "#"
+  return formatMapHash(position, NO_FILTERS, codigo).slice(1); // the router adds the "#"
 }

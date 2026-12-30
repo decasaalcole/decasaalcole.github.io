@@ -18,6 +18,7 @@ import {
 import type { Texts } from '../i18n/es';
 import { type Language, useLanguage } from '../i18n/language';
 import { SchoolKind, SchoolProperties, SchoolRegimenType } from '../types/types';
+import { shareControl, shareLink, type ShareResult } from './mapShare';
 import { addSchoolIcons, KIND_PATHS, MAX_ICON_SCALE } from './mapIcons';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -30,7 +31,12 @@ type SchoolFeature = Feature<Point, SchoolProperties>;
 
 // Build the popup with DOM nodes so school data is always inserted as text, never as HTML.
 // The first school is the one shown open
-function buildPopupContent(schools: SchoolFeature[], t: Texts, language: Language): HTMLElement {
+function buildPopupContent(
+  schools: SchoolFeature[],
+  t: Texts,
+  language: Language,
+  onOpen: (id: string) => void,
+): HTMLElement {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -48,6 +54,7 @@ function buildPopupContent(schools: SchoolFeature[], t: Texts, language: Languag
   // Shared by all the schools, so it stays in place when another one is opened
   const footer = el('div', 'popup-footer');
   const updateFooter = ({ geometry, properties: { id, deno, tel } }: SchoolFeature) => {
+    onOpen(id);
     const moreInfoBtn = el('button', 'popup-action', t.map.moreInfo);
     moreInfoBtn.setAttribute('aria-label', `${t.map.moreInfo}: ${deno}`);
     moreInfoBtn.addEventListener('click', () =>
@@ -293,6 +300,12 @@ export function Map() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const popup = useRef<maplibregl.Popup>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [shareResult, setShareResult] = useState<ShareResult | null>(null);
+  useEffect(() => {
+    if (!shareResult) return;
+    const timeout = setTimeout(() => setShareResult(null), 4000);
+    return () => clearTimeout(timeout);
+  }, [shareResult]);
   const [locationProblem, setLocationProblem] = useState<LocationProblem | null>(null);
   // null until the data loads
   const [schools, setSchools] = useState<SchoolProperties[] | null>(null);
@@ -341,10 +354,27 @@ export function Map() {
       locale: texts.current.t.map.controls,
       maxBounds: MAX_BOUNDS,
       minZoom: MIN_ZOOM,
+      // Always flat and with the north on top: it is easy to turn the map by accident
+      dragRotate: false,
+      touchPitch: false,
+      maxPitch: 0,
     });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
 
-    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     addLocationControl(map, setLocationProblem);
+
+    let openId: string | undefined; // the school open in the popup
+    const share = async () => {
+      setShareResult(null);
+      const school = popup.current?.isOpen() ? openId : undefined;
+      const position = { zoom: map.getZoom(), ...map.getCenter() };
+      const url = new URL(window.location.href);
+      url.hash = formatMapHash(position, currentFilters.current, school);
+      setShareResult(await shareLink(url.href, document.title));
+    };
+    map.addControl(shareControl(texts.current.t.map.share, share), 'top-right');
 
     mapRef.current = map;
 
@@ -367,7 +397,11 @@ export function Map() {
       popup.current?.remove();
       popup.current = new maplibregl.Popup({ maxWidth: '320px', focusAfterOpen: false })
         .setLngLat(position)
-        .setDOMContent(buildPopupContent([school, ...others], t, language))
+        .setDOMContent(
+          buildPopupContent([school, ...others], t, language, (openedId) => {
+            openId = openedId;
+          }),
+        )
         .addTo(map);
       // MapLibre would also scroll the map to the focused element, out of its place
       popup.current
@@ -493,6 +527,7 @@ export function Map() {
           </button>
         )}
       </div>
+      <output className="map-notice">{shareResult && t.map.shareResult[shareResult]}</output>
       {locationProblem && (
         <div className="map-error" role="alert">
           <p>{t.map.locationProblem[locationProblem]}</p>

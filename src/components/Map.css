@@ -167,6 +167,37 @@
   }
 }
 
+/* Next to the share button. It is always in the page, so that screen readers read its changes */
+.map-notice {
+  position: absolute;
+  top: 112px;
+  right: 50px;
+  z-index: 4;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    top: 144px;
+    right: 60px;
+  }
+}
+
+.map-share svg {
+  display: block;
+  width: 18px;
+  margin: auto;
+  fill: var(--ink);
+}
+
 /* Above the legend and the controls, which would cover it on phones */
 .maplibregl-popup {
   z-index: 3;

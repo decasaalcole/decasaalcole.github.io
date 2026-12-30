@@ -140,6 +140,11 @@ export const es = {
 
   map: {
     title: 'Mapa de centros',
+    share: 'Compartir este mapa',
+    shareResult: {
+      copied: 'Enlace copiado',
+      failed: 'No se ha podido copiar el enlace. Copia la dirección del navegador.',
+    },
     openHint: 'Pulsa para ver detalles',
     locationProblem: {
       denied:
@@ -154,7 +159,6 @@ export const es = {
     controls: {
       'NavigationControl.ZoomIn': 'Acercar',
       'NavigationControl.ZoomOut': 'Alejar',
-      'NavigationControl.ResetBearing': 'Volver a poner el norte arriba',
       'GeolocateControl.FindMyLocation': 'Mostrar mi ubicación',
       'GeolocateControl.LocationNotAvailable': 'No se puede obtener tu ubicación',
       'Popup.Close': 'Cerrar',
